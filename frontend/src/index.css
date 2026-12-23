@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+
+  --color-canvas: #090c10;
+  --color-surface: #0e1319;
+  --color-raised: #131a22;
+  --color-line: #1d2630;
+  --color-line-strong: #2a3542;
+  --color-fg: #e6edf3;
+  --color-muted: #8b98a7;
+  --color-faint: #5d6a78;
+
+  --color-accent: #22d3ee;
+  --color-verified: #34d399;
+  --color-declared: #60a5fa;
+  --color-dependent: #f59e0b;
+  --color-unknown: #94a3b8;
+  --color-danger: #f87171;
+  --color-warn: #fbbf24;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+::selection {
+  background: rgb(34 211 238 / 0.25);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3542 transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+
+/* React Flow dark tuning */
+.react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke-default: #3a4654;
+  --xy-controls-button-background-color: #131a22;
+  --xy-controls-button-background-color-hover: #1d2630;
+  --xy-controls-button-color: #8b98a7;
+  --xy-controls-button-border-color: #1d2630;
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__attribution {
+  display: none;
+}

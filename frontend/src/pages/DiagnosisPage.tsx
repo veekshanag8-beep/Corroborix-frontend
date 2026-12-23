@@ -1,0 +1,248 @@
+import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AlertOctagon, CircleSlash, Compass, Crosshair, EyeOff, HelpCircle, ListChecks, Scale, Waypoints } from 'lucide-react';
+import { api, DATA_MODE } from '../services/api';
+import { useApi } from '../hooks/useApi';
+import { useIncidentRoute } from '../hooks/selection';
+import { Button, Card, PageHeader } from '../components/common/Card';
+import { Async, EmptyState, LoadingState } from '../components/common/States';
+import { ConfidenceBadge, MockTag, StatusBadge } from '../components/common/Badges';
+import { GLOSSARY, InfoTip } from '../components/common/InfoTip';
+import { IncidentPicker } from '../components/incidents/IncidentPicker';
+import { EvidenceCard } from '../components/evidence/EvidenceCard';
+import { GradeLadder } from '../components/diagnosis/GradeLadder';
+import { HypothesisCard, HypothesisMatrix } from '../components/diagnosis/Hypotheses';
+import type { Diagnosis, Evidence, Investigation } from '../types/corroborix';
+
+export function DiagnosisPage() {
+  const { incidentId, incident } = useIncidentRoute('/diagnosis');
+  const diag = useApi(() => api.getDiagnosis(incidentId!), incidentId ? `diag-${incidentId}` : null);
+  const inv = useApi(() => api.getInvestigation(incidentId!), incidentId ? `inv-${incidentId}` : null);
+
+  const pendingMsg =
+    incident && incident.diagnosisStatus === 'PENDING'
+      ? `Investigation is ${incident.investigationStatus.toLowerCase()}. A diagnosis will appear when the backend issues one.`
+      : 'The backend returned no diagnosis for this incident.';
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Root cause diagnosis"
+        title="What went wrong, and why Corroborix believes it"
+        description="The selected hypothesis, the evidence for and against it, what is missing, and the policy reasons behind its confidence grade."
+        actions={
+          <>
+            {DATA_MODE === 'mock' && <MockTag />}
+            <IncidentPicker basePath="/diagnosis" value={incidentId} />
+          </>
+        }
+      />
+      {!incidentId ? (
+        <LoadingState label="Selecting incident…" />
+      ) : (
+        <Async
+          state={diag}
+          what="diagnosis"
+          notFound={
+            <Card>
+              <EmptyState icon={<HelpCircle className="h-5 w-5" />} title={`Diagnosis unavailable for ${incidentId}`} description={pendingMsg} />
+            </Card>
+          }
+        >
+          {(d) => <DiagnosisBody d={d} inv={inv.data} invLoading={inv.loading} />}
+        </Async>
+      )}
+    </>
+  );
+}
+
+function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigation | null; invLoading: boolean }) {
+  const evMap = new Map<string, Evidence>((inv?.evidence ?? []).map((e) => [e.id, e]));
+  const abstained = d.status === 'ABSTAINED';
+
+  return (
+    <>
+      {abstained ? <AbstentionHero d={d} /> : <DiagnosisHero d={d} />}
+
+      {!abstained && (
+        <div className="mb-4 grid gap-3 lg:grid-cols-2">
+          <Card title={`Supporting evidence (${d.supporting.length})`} info="Evidence consistent with the selected hypothesis. Dependent items are listed but do not add independent weight.">
+            <EvidenceList refs={d.supporting} map={evMap} facts={inv?.facts} tone="support" loading={invLoading} empty="No supporting evidence." />
+          </Card>
+          <Card title={`Contradicting evidence (${d.contradicting.length})`} info="Evidence that argues against the selected hypothesis. Shown in full rather than hidden.">
+            <EvidenceList refs={d.contradicting} map={evMap} facts={inv?.facts} tone="contradict" loading={invLoading} empty="No contradicting evidence was found." />
+          </Card>
+        </div>
+      )}
+
+      <div className="mb-4 grid gap-3 md:grid-cols-3">
+        <ListCard title="Missing evidence" icon={<EyeOff className="h-3.5 w-3.5" />} items={d.missing} empty="None reported." tone="amber" />
+        <ListCard title="Assumptions" icon={<Scale className="h-3.5 w-3.5" />} items={d.assumptions} empty="No assumptions declared." />
+        <ListCard title="Coverage limitations" icon={<AlertOctagon className="h-3.5 w-3.5" />} items={d.coverageLimitations} empty="None reported." />
+      </div>
+
+      <Card
+        title={`Competing hypotheses (${d.hypotheses.length})`}
+        info="Every hypothesis Corroborix evaluated, including rejected ones and the evidence that rejected them."
+        className="mb-4"
+      >
+        <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {d.hypotheses.map((h) => (
+            <HypothesisCard key={h.id} h={h} evidence={evMap} />
+          ))}
+        </div>
+        {inv && d.hypotheses.length > 0 && (
+          <div className="mt-4 rounded-md border border-line">
+            <div className="border-b border-line px-3 py-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Evidence × hypothesis</div>
+            <HypothesisMatrix hypotheses={d.hypotheses} evidence={inv.evidence} />
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}
+
+function DiagnosisHero({ d }: { d: Diagnosis }) {
+  const navigate = useNavigate();
+  return (
+    <section className="mb-4 overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="grid lg:grid-cols-[1.5fr_1fr]">
+        <div className="border-b border-line p-5 lg:border-b-0 lg:border-r">
+          <div className="mb-2 flex items-center gap-2">
+            <Crosshair className="h-4 w-4 text-emerald-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300/90">Probable root cause</span>
+            <StatusBadge status="DIAGNOSED" />
+          </div>
+          <h2 className="text-xl font-semibold leading-snug tracking-tight text-fg">{d.rootCause}</h2>
+          <div className="mt-2 inline-flex items-center gap-1.5 rounded bg-raised px-2 py-1 font-mono text-xs text-muted ring-1 ring-line">
+            <Compass className="h-3 w-3" /> {d.component}
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{d.summary}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button variant="primary" icon={<Waypoints className="h-3.5 w-3.5" />} onClick={() => navigate(`/integrity/${d.incidentId}`)}>
+              Check evidence independence
+            </Button>
+            <Button icon={<ListChecks className="h-3.5 w-3.5" />} onClick={() => navigate(`/investigation/${d.incidentId}`)}>
+              Investigation steps
+            </Button>
+          </div>
+        </div>
+        <div className="p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+              Confidence grade <InfoTip text={GLOSSARY.confidence} />
+            </span>
+            <ConfidenceBadge grade={d.confidence} size="lg" />
+          </div>
+          <GradeLadder grade={d.confidence} />
+          <div className="mt-4 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Why this grade</div>
+          <ol className="mt-1.5 space-y-1.5">
+            {d.gradeRationale.map((r, i) => (
+              <li key={i} className="flex gap-2 text-xs leading-relaxed text-fg/85">
+                <span className="tabular mt-px w-4 shrink-0 text-faint">{i + 1}.</span>
+                {r}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AbstentionHero({ d }: { d: Diagnosis }) {
+  const a = d.abstention;
+  return (
+    <section className="mb-4 overflow-hidden rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/[0.06] to-surface">
+      <div className="p-5">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <CircleSlash className="h-4 w-4 text-amber-400" />
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-300">Diagnosis withheld</span>
+          <StatusBadge status="ABSTAINED" />
+          <ConfidenceBadge grade="NONE" />
+          <InfoTip text={GLOSSARY.abstention} />
+        </div>
+        <h2 className="text-xl font-semibold tracking-tight text-fg">No root cause established</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-amber-50/80">{a?.reason ?? d.summary}</p>
+      </div>
+      <div className="grid gap-px border-t border-amber-500/20 bg-amber-500/10 md:grid-cols-2 xl:grid-cols-4">
+        <AbsCol title="Why the grade is NONE" items={d.gradeRationale} />
+        <AbsCol title="Missing evidence" items={a?.missingEvidence ?? d.missing} />
+        <AbsCol title="Remaining uncertainty" items={a?.remainingUncertainty ?? []} />
+        <AbsCol title="What would help" items={a?.suggestedInvestigation ?? []} />
+      </div>
+    </section>
+  );
+}
+
+function AbsCol({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="bg-surface p-4">
+      <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-amber-300/80">{title}</div>
+      {items.length ? (
+        <ul className="space-y-1.5 text-xs leading-relaxed text-fg/85">
+          {items.map((t) => (
+            <li key={t} className="flex gap-2">
+              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-amber-400/70" />
+              {t}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-xs text-faint">Not reported.</p>
+      )}
+    </div>
+  );
+}
+
+function EvidenceList({
+  refs,
+  map,
+  facts,
+  tone,
+  loading,
+  empty,
+}: {
+  refs: { evidenceId: string; note: string }[];
+  map: Map<string, Evidence>;
+  facts?: Investigation['facts'];
+  tone: 'support' | 'contradict';
+  loading: boolean;
+  empty: string;
+}) {
+  if (!refs.length) return <EmptyState title={empty} />;
+  if (loading && map.size === 0) return <LoadingState label="Loading evidence…" />;
+  return (
+    <div className="space-y-2">
+      {refs.map((r) => {
+        const e = map.get(r.evidenceId);
+        return e ? (
+          <EvidenceCard key={r.evidenceId} evidence={e} facts={facts} note={r.note} tone={tone} />
+        ) : (
+          <div key={r.evidenceId} className="rounded-md border border-dashed border-line px-3 py-2 text-xs text-muted">
+            <span className="font-mono text-fg">{r.evidenceId}</span>: {r.note} <span className="text-faint">(record not in investigation report)</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ListCard({ title, icon, items, empty, tone }: { title: string; icon: ReactNode; items: string[]; empty: string; tone?: 'amber' }) {
+  return (
+    <Card title={<span className="flex items-center gap-1.5">{icon}{title}</span>}>
+      {items.length ? (
+        <ul className="space-y-2 text-xs leading-relaxed text-fg/85">
+          {items.map((t) => (
+            <li key={t} className="flex gap-2">
+              <span className={tone === 'amber' ? 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400/70' : 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-line-strong'} />
+              {t}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-xs text-faint">{empty}</p>
+      )}
+    </Card>
+  );
+}
