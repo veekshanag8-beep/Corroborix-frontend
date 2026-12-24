@@ -48,11 +48,11 @@ export function NodeDetail({ id, inv, diag, onPick }: { id: string | null; inv: 
           <div className="rounded-md border border-warn/30 bg-warn/5 p-2.5">
             <div className="mb-1 ui-label text-warn">Shares upstream with</div>
             <div className="flex flex-wrap gap-1">{siblings.map((s) => <Pill key={s.id} v={s.id} />)}</div>
-            <p className="mt-1.5 text-[11px] text-warn/70">Together these count as one confirmation.</p>
+            <p className="mt-1.5 text-[11px] text-warn/70">Together these count as one origin.</p>
           </div>
         )}
         {facts.length > 0 && (
-          <List title="Related facts" items={facts.map((f) => `${f.id}: ${f.statement}`)} />
+          <List title={`Related facts (${facts.length})`} items={facts.map((f) => `${f.id}: ${f.statement}`)} />
         )}
         {hyps.length > 0 && (
           <div>
@@ -96,7 +96,7 @@ export function NodeDetail({ id, inv, diag, onPick }: { id: string | null; inv: 
         <KV k="Evidence"><span className="flex flex-wrap gap-1">{evs.map((e) => <Pill key={e.id} v={e.id} />)}</span></KV>
         {evs.length > 1 && origin.id !== UNRESOLVED_ORIGIN && (
           <div className="rounded-md border border-warn/30 bg-warn/5 p-2.5 text-xs text-warn/85">
-            {evs.length} evidence items derive from this one origin. Corroborix counts them as <strong>one</strong> independent confirmation.
+            {evs.length} evidence items derive from this one origin. Corroborix counts them as <strong>one</strong> origin.
           </div>
         )}
       </Panel>
@@ -143,7 +143,7 @@ function List({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
       <div className="mb-1 ui-label text-faint">{title}</div>
-      <ul className="space-y-1 text-xs text-muted">
+      <ul className="max-h-56 space-y-1 overflow-y-auto break-words text-xs text-muted">
         {items.map((t) => (
           <li key={t}>{t}</li>
         ))}

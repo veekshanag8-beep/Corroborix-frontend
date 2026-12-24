@@ -5,9 +5,10 @@ import { api, DATA_MODE } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { useIncidentRoute } from '../hooks/selection';
 import { Button, Card, PageHeader } from '../components/common/Card';
-import { Async, EmptyState, LoadingState } from '../components/common/States';
-import { IndependenceBadge, INDEPENDENCE_META, MockTag, SeverityBadge, StatusBadge } from '../components/common/Badges';
+import { Async, EmptyState } from '../components/common/States';
+import { IndependenceBadge, INDEPENDENCE_META, SeverityBadge, SourceTag, StatusBadge } from '../components/common/Badges';
 import { IncidentPicker } from '../components/incidents/IncidentPicker';
+import { NoIncident } from '../components/incidents/NoIncident';
 import { InvestigationTimeline } from '../components/investigation/Timeline';
 import { EvidenceCard } from '../components/evidence/EvidenceCard';
 import type { Independence, IncidentSummary, Investigation, TelemetrySnapshot } from '../types/corroborix';
@@ -26,29 +27,29 @@ export function InvestigationPage() {
         description="The sequence of steps, the evidence retrieved through the read-only gateway, and the facts extracted from it. Every fact keeps a reference to its evidence."
         actions={
           <>
-            {DATA_MODE === 'mock' && <MockTag />}
+            <SourceTag source={inv.source} asOf={inv.asOf} notice={inv.notice} />
             <IncidentPicker basePath="/investigation" value={incidentId} />
           </>
         }
       />
       {!incidentId ? (
-        <LoadingState label="Selecting incident…" />
+        <NoIncident />
       ) : (
         <Async
           state={inv}
           what="investigation"
-          notFound={
+          notFound={(reason) => (
             <Card>
               <EmptyState
                 title={`No investigation report for ${incidentId}`}
                 description={
                   DATA_MODE === 'mock'
                     ? 'The mock dataset only includes full reports for INC-2041, INC-2039 and INC-2033 (partial).'
-                    : 'The backend returned no investigation for this incident.'
+                    : reason
                 }
               />
             </Card>
-          }
+          )}
         >
           {(data) => <InvestigationBody inv={data} incident={incident} telemetry={telemetry.data} />}
         </Async>
@@ -93,7 +94,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-sm font-semibold text-fg">{incident.id}</span>
-                <SeverityBadge severity={incident.severity} />
+                <SeverityBadge severity={incident.severity} label={incident.severityLabel} />
                 <StatusBadge status={inv.status} />
               </div>
               <p className="text-sm text-fg/90">{incident.title}</p>
@@ -109,7 +110,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
                 <div>
                   <dt className="ui-label text-faint">Investigation</dt>
                   <dd className="tabular mt-0.5 text-fg/90">
-                    {fmtTime(inv.startedAt)} → {inv.completedAt ? fmtTime(inv.completedAt) : '…'}
+                    {fmtTime(inv.startedAt)} → {inv.completedAt ? fmtTime(inv.completedAt) : '…'} UTC
                   </dd>
                 </div>
               </dl>
@@ -125,7 +126,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
               </div>
             </div>
           ) : (
-            <LoadingState />
+            <EmptyState title="Incident summary unavailable" />
           )}
         </Card>
 
@@ -134,7 +135,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
             <ul className="divide-y divide-line/70 text-xs">
               {observations.slice(0, 6).map((o) => (
                 <li key={o.id} className="flex items-center gap-3 px-4 py-2">
-                  <span className="tabular w-11 text-faint">{fmtTime(o.t)}</span>
+                  <span className="tabular min-w-11 text-faint">{fmtTime(o.t)}</span>
                   <span className="flex-1 truncate font-mono text-[11px] text-muted">
                     {o.metric} · {o.component}
                   </span>
@@ -155,12 +156,12 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
           </Card>
           <Card title={`Extracted facts (${inv.facts.length})`} padded={false}>
             {inv.facts.length ? (
-              <ul className="divide-y divide-line/70">
+              <ul className="max-h-[560px] divide-y divide-line/70 overflow-y-auto">
                 {inv.facts.map((f) => (
                   <li key={f.id} className="px-4 py-2.5 text-xs">
                     <div className="flex gap-2">
-                      <span className="font-mono text-faint">{f.id}</span>
-                      <span className="text-fg/90">{f.statement}</span>
+                      <span className="shrink-0 font-mono text-faint">{f.id}</span>
+                      <span className="min-w-0 break-words text-fg/90">{f.statement}</span>
                     </div>
                     <div className="mt-1 flex flex-wrap gap-1 pl-9">
                       {f.evidenceIds.map((id) => (
@@ -176,6 +177,8 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
               <EmptyState title="No facts extracted yet" />
             )}
           </Card>
+          {inv.issues && inv.issues.length > 0 && <Notes title="Issues during the investigation" items={inv.issues} />}
+          {inv.limitations && inv.limitations.length > 0 && <Notes title="Limitations" items={inv.limitations} />}
         </div>
 
         <Card
@@ -227,5 +230,17 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
         </Card>
       </div>
     </>
+  );
+}
+
+function Notes({ title, items }: { title: string; items: string[] }) {
+  return (
+    <Card title={title}>
+      <ul className="space-y-1.5 text-xs leading-relaxed text-muted">
+        {items.map((t) => (
+          <li key={t}>{t}</li>
+        ))}
+      </ul>
+    </Card>
   );
 }

@@ -7,7 +7,7 @@ import { useSelection } from '../../hooks/selection';
 export function IncidentPicker({ basePath, value }: { basePath: string; value: string | null }) {
   const navigate = useNavigate();
   const { incidents } = useSelection();
-  if (!incidents.data) return null;
+  if (!incidents.data?.length) return null;
   return (
     <label className="relative inline-flex min-w-0 max-w-full items-center">
       <span className="sr-only">Incident</span>

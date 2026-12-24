@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ban, BookOpenCheck, CircleHelp, Eye, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { api, DATA_MODE } from '../services/api';
+import { api } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { Card, CONTROL_CLS, PageHeader } from '../components/common/Card';
 import { Async, EmptyState } from '../components/common/States';
-import { MockTag } from '../components/common/Badges';
+import { SourceTag } from '../components/common/Badges';
 import { GLOSSARY, InfoTip } from '../components/common/InfoTip';
-import type { AuditEvent, AuditKind } from '../types/corroborix';
+import type { AuditKind, AuditLog } from '../types/corroborix';
 import { cx, fmtDateTime, fmtTime } from '../utils/format';
 
 const KIND: Record<AuditKind, { Icon: typeof Eye; cls: string; label: string }> = {
@@ -22,27 +22,28 @@ export function AuditPage() {
     <>
       <PageHeader
         eyebrow="Audit trail"
-        title="Every operation against investigated systems"
-        description="Corroborix reaches investigated systems only through its read-only gateway. Each retrieval is logged with its evidence reference. Mutating operations are blocked or rejected, and logged too."
-        actions={DATA_MODE === 'mock' ? <MockTag /> : undefined}
+        title="Operations against investigated systems"
+        description="Corroborix reaches investigated systems only through its read-only gateway. Each retrieval is listed with its evidence reference, and refused operations are counted."
+        actions={<SourceTag source={audit.source} asOf={audit.asOf} notice={audit.notice} />}
       />
       <Async state={audit} what="audit log">
-        {(events) => (events.length ? <AuditBody events={events} /> : <Card><EmptyState title="No gateway operations recorded" /></Card>)}
+        {(log) => (log.events.length ? <AuditBody log={log} notice={audit.notice} /> : <Card><EmptyState title="No gateway operations recorded" description={audit.notice} /></Card>)}
       </Async>
     </>
   );
 }
 
-function AuditBody({ events }: { events: AuditEvent[] }) {
+function AuditBody({ log, notice }: { log: AuditLog; notice: string | null }) {
+  const { events, blocked, rejected } = log;
   const [kind, setKind] = useState<AuditKind | ''>('');
   const [incident, setIncident] = useState('');
   const incidents = useMemo(() => [...new Set(events.map((e) => e.incidentId).filter(Boolean) as string[])].sort(), [events]);
   const filtered = events.filter((e) => (!kind || e.kind === kind) && (!incident || e.incidentId === incident));
 
   const reads = events.filter((e) => e.kind === 'READ');
-  const refused = events.filter((e) => e.kind !== 'READ');
+  const refused = blocked + rejected;
   const unverified = reads.filter((e) => e.readOnlyVerified !== true);
-  const allVerified = reads.length > 0 && unverified.length === 0;
+  const allVerified = log.allVerified && unverified.length === 0;
 
   return (
     <>
@@ -52,10 +53,11 @@ function AuditBody({ events }: { events: AuditEvent[] }) {
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-ok" />
             <div>
               <div className="flex items-center gap-1.5 text-sm font-semibold text-ok">
-                Read-only verified for all {reads.length} retrievals <InfoTip text={GLOSSARY.readOnly} />
+                Read-only path verified by the gateway for all {reads.length} retrievals <InfoTip text={GLOSSARY.readOnly} />
               </div>
               <p className="mt-0.5 text-xs leading-relaxed text-ok/70">
-                The gateway reported a read-only path for every retrieval. {refused.length} mutating {refused.length === 1 ? 'operation was' : 'operations were'} refused before reaching a target.
+                The gateway reported a read-only path for every retrieval. {refused} {refused === 1 ? 'operation was' : 'operations were'} refused before reaching a target.
+                {log.mode && ` Mode: ${log.mode}.`} This is Corroborix’s own record, not an outside check.
               </p>
             </div>
           </div>
@@ -63,15 +65,22 @@ function AuditBody({ events }: { events: AuditEvent[] }) {
           <div className="flex items-start gap-3 rounded-lg border border-warn/30 bg-warn/[0.06] p-4">
             <CircleHelp className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
             <div>
-              <div className="text-sm font-semibold text-warn">Read-only status not confirmed for {unverified.length} retrievals</div>
+              <div className="text-sm font-semibold text-warn">Read-only status not confirmed for {unverified.length || 'all'} retrievals</div>
               <p className="mt-0.5 text-xs text-warn/70">The backend did not confirm a read-only path for these operations. No verification badge is shown.</p>
             </div>
           </div>
         )}
         <Summary label="Reads" n={reads.length} kind="READ" />
-        <Summary label="Blocked" n={events.filter((e) => e.kind === 'BLOCKED').length} kind="BLOCKED" />
-        <Summary label="Rejected" n={events.filter((e) => e.kind === 'REJECTED').length} kind="REJECTED" />
+        <Summary label="Blocked" n={blocked} kind="BLOCKED" />
+        <Summary label="Rejected" n={rejected} kind="REJECTED" />
       </div>
+
+      {(notice || log.truncated || log.gatewayCalls !== null) && (
+        <p className="mb-3 text-xs text-muted">
+          {log.gatewayCalls !== null && `${log.gatewayCalls} gateway calls recorded. `}
+          {notice} {log.truncated && 'Only the newest retrievals are listed.'}
+        </p>
+      )}
 
       <Card
         padded={false}
@@ -81,8 +90,8 @@ function AuditBody({ events }: { events: AuditEvent[] }) {
             <select value={kind} onChange={(e) => setKind(e.target.value as AuditKind | '')} className={CONTROL_CLS} aria-label="Operation kind">
               <option value="">All kinds</option>
               <option value="READ">Read</option>
-              <option value="BLOCKED">Blocked</option>
-              <option value="REJECTED">Rejected</option>
+              {log.refusalsItemised && <option value="BLOCKED">Blocked</option>}
+              {log.refusalsItemised && <option value="REJECTED">Rejected</option>}
             </select>
             <select value={incident} onChange={(e) => setIncident(e.target.value)} className={CONTROL_CLS + ' font-mono'} aria-label="Incident">
               <option value="">All incidents</option>
@@ -123,7 +132,7 @@ function AuditBody({ events }: { events: AuditEvent[] }) {
                       </span>
                     </td>
                     <td className="px-3 py-2 font-mono text-[11.5px] text-fg">{e.operation}</td>
-                    <td className="max-w-[220px] px-3 py-2 font-mono text-[11px] text-muted">{e.target}</td>
+                    <td className="max-w-[260px] break-words px-3 py-2 font-mono text-[11px] text-muted">{e.target}</td>
                     <td className="max-w-[300px] px-3 py-2 text-xs text-muted">{e.detail}</td>
                     <td className="px-3 py-2 font-mono text-[11px]">
                       {e.evidenceId ? (

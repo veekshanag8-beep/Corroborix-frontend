@@ -5,13 +5,15 @@ import { api } from '../../services/api';
 import { useApi } from '../../hooks/useApi';
 import type { IncidentSummary } from '../../types/corroborix';
 import { cx, fmtDateTime } from '../../utils/format';
-import { ConfidenceBadge, SeverityBadge, StatusBadge } from '../common/Badges';
+import { isActive } from '../../utils/incidents';
+import { ConditionBadge, ConfidenceBadge, SeverityBadge, SourceTag, StatusBadge } from '../common/Badges';
 import { Button } from '../common/Card';
 import { GLOSSARY, InfoTip } from '../common/InfoTip';
 import { GradeLadder } from '../diagnosis/GradeLadder';
 
 /**
- * The focal point of the Overview: the most important active incident and
+ * The focal point of the Overview: the most important active incident
+ * (or, if none is active, the most recent recorded one) and
  * the two-minute answer — what, where, why, how independent, how fragile.
  */
 export function DiagnosisSpotlight({ incident }: { incident: IncidentSummary }) {
@@ -24,10 +26,12 @@ export function DiagnosisSpotlight({ incident }: { incident: IncidentSummary }) 
   return (
     <section aria-labelledby="spotlight-title" className="mb-6 overflow-hidden rounded-lg border border-line bg-surface">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-5 py-3">
-        <span className="ui-label text-faint">Primary active incident</span>
-        <SeverityBadge severity={incident.severity} />
+        <span className="ui-label text-faint">{isActive(incident) ? 'Primary active incident' : 'Most recent recorded incident'}</span>
+        <SeverityBadge severity={incident.severity} label={incident.severityLabel} />
         <span className="font-mono text-[13px] text-fg">{incident.id}</span>
         <StatusBadge status={incident.status} />
+        {incident.conditionStatus && <ConditionBadge value={incident.conditionStatus} note={incident.conditionNote} />}
+        {diag.source === 'artifact' && <SourceTag source="artifact" asOf={diag.asOf} />}
         <span className="ml-auto ui-ts text-xs text-faint">detected {fmtDateTime(incident.detectedAt)}</span>
       </header>
 
@@ -40,7 +44,7 @@ export function DiagnosisSpotlight({ incident }: { incident: IncidentSummary }) 
           <p className="mt-1 font-mono text-xs text-muted">{incident.component}</p>
 
           {diag.loading && !d && <div className="mt-5 h-16 animate-pulse rounded bg-raised" />}
-          {diag.notFound && <p className="mt-5 text-sm text-muted">No diagnosis yet. Investigation is {incident.investigationStatus.toLowerCase()}.</p>}
+          {diag.notFound && <p className="mt-5 text-sm text-muted">{incident.diagnosisStatus === 'NOT_RUN' ? diag.error?.message : `No diagnosis yet. Investigation is ${incident.investigationStatus.toLowerCase()}.`}</p>}
           {diag.error && !diag.notFound && <p className="mt-5 text-sm text-danger">Diagnosis could not be loaded: {diag.error.message}</p>}
 
           {d && d.status === 'DIAGNOSED' && (
@@ -87,15 +91,15 @@ export function DiagnosisSpotlight({ incident }: { incident: IncidentSummary }) 
             )}
           </Indicator>
           <Indicator label="Independent evidence origins" tip={GLOSSARY.effectiveOrigins}>
-            {f ? (
+            {f && f.effectiveIndependentOrigins !== null ? (
               <div className="flex items-baseline gap-3">
                 <span className="ui-metric text-[34px] leading-none text-fg">{f.effectiveIndependentOrigins}</span>
                 <span className="text-sm text-muted">
-                  from {f.nominalConfirmations} records · <span className="text-ok">{f.verifiedIndependentOrigins} verified</span>
+                  from {f.nominalConfirmations} records · <span className={f.verifiedIndependentOrigins ? 'text-ok' : undefined}>{f.verifiedIndependentOrigins} verified</span>
                 </span>
               </div>
             ) : (
-              <Dash />
+              <span className="text-sm text-faint">{f ? 'Not counted: there is no leading hypothesis' : '—'}</span>
             )}
           </Indicator>
           <Indicator label="Diagnosis stability" tip={GLOSSARY.fragility}>
@@ -103,11 +107,12 @@ export function DiagnosisSpotlight({ incident }: { incident: IncidentSummary }) 
               <div className="flex flex-wrap items-baseline gap-3">
                 <span className={cx('ui-metric text-[22px] leading-none', f.stability === 'STABLE' ? 'text-ok' : f.stability === 'FRAGILE' ? 'text-warn' : 'text-danger')}>{f.stability}</span>
                 <span className="text-sm text-muted">
-                  {f.loadBearing.length} load-bearing {f.loadBearing.length === 1 ? 'item' : 'items'}
+                  {f.loadBearing.length} load-bearing {f.detail ? 'group' : 'item'}{f.loadBearing.length === 1 ? '' : 's'}
+                  {f.detail?.robustness && ` · unchanged in ${f.detail.robustness.n} of ${f.detail.robustness.of} removals`}
                 </span>
               </div>
             ) : (
-              <span className="text-sm text-faint">{f ? 'Not assessed for this incident' : '—'}</span>
+              <span className="text-sm text-faint">{f ? f.unavailableReason ?? 'Not assessed for this incident' : '—'}</span>
             )}
           </Indicator>
         </dl>

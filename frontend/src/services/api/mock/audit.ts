@@ -1,5 +1,5 @@
 /** MOCK DATA — gateway audit log and system information for the demo scenario. */
-import type { AuditEvent, SystemInfo } from '../../../types/corroborix';
+import type { AuditEvent, AuditLog, SystemInfo } from '../../../types/corroborix';
 import { at } from './telemetry';
 
 export const mockAudit: AuditEvent[] = [
@@ -19,6 +19,21 @@ export const mockAudit: AuditEvent[] = [
   { id: 'AU-107', t: at('13:42'), incidentId: 'INC-2039', operation: 'elasticsearch.cache.clear', target: 'search-cluster', kind: 'REJECTED', detail: 'HTTP POST /_cache/clear refused: mutating endpoint.', evidenceId: null, readOnlyVerified: null },
   { id: 'AU-106', t: at('13:42'), incidentId: 'INC-2039', operation: 'prometheus.query_range', target: 'http_request_duration_seconds{svc="search"}', kind: 'READ', detail: 'HTTP GET /api/v1/query_range, 200 OK', evidenceId: 'EV-21', readOnlyVerified: true },
 ];
+
+export function mockAuditLog(incidentId?: string): AuditLog {
+  const events = incidentId ? mockAudit.filter((a) => a.incidentId === incidentId) : mockAudit;
+  const reads = events.filter((e) => e.kind === 'READ');
+  return {
+    events,
+    blocked: events.filter((e) => e.kind === 'BLOCKED').length,
+    rejected: events.filter((e) => e.kind === 'REJECTED').length,
+    refusalsItemised: true,
+    gatewayCalls: null,
+    mode: null,
+    allVerified: reads.length > 0 && reads.every((e) => e.readOnlyVerified === true),
+    truncated: false,
+  };
+}
 
 export const mockSystem: SystemInfo = {
   backend: { status: 'unknown', url: 'not contacted (mock mode)', version: null },

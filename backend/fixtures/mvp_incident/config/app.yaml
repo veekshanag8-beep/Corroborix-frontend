@@ -1,0 +1,13 @@
+# Recorded current configuration snapshot for the replay fixture.
+service:
+  name: orders-api
+  replicas: 2
+database:
+  host: orders-db.internal
+  max_connections: 10
+  connection_timeout_ms: 3000
+http:
+  listen_port: 8080
+  request_timeout_ms: 5000
+telemetry:
+  log_level: INFO

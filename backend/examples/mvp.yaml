@@ -1,0 +1,57 @@
+# Corroborix T0 example configuration for the recorded offline MVP bundle.
+# This is replay configuration, not a live platform integration.
+run:
+  mode: REPLAY
+  seed: 7
+  wall_clock_s: 900
+
+model:
+  provider: null
+  model_id: null
+  version: null
+  temperature: 0
+
+masking:
+  patterns_file: examples/patterns.yaml
+  entropy_threshold: 4.5
+
+gateway:
+  allowlist_verbs:
+    - list
+    - stat
+    - read_text
+  sources:
+    recorded_bundle:
+      kind: recorded_replay_bundle
+      root: fixtures/mvp_incident
+      live_integration: false
+
+# Reserved for later false-alarm triage. Active T3 detection thresholds are
+# configured in the 'detection' section of examples/patterns.yaml.
+triage:
+  false_alarm_thresholds:
+    http_5xx_rate:
+      min_value: 0.05
+      baseline_multiplier: 5.0
+    request_latency_p95_ms:
+      min_value: 500
+      baseline_multiplier: 2.0
+
+keystore:
+  mode: MEMORY
+
+output:
+  dir: runs
+  export_allowlist:
+    - run_id
+    - input_kind
+    - run_mode
+    - incident
+    - detected_signals
+    - evidence
+    - hypotheses
+    - diagnosis
+    - confidence
+    - citations
+    - read_only_audit
+    - deferred_features

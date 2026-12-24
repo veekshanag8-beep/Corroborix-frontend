@@ -64,7 +64,7 @@ function RefList({ title, ids, evidence, tone }: { title: string; ids: string[];
           const e = evidence.get(id);
           return (
             <li key={id} className="flex items-start gap-2">
-              <span className="w-11 shrink-0 font-mono text-faint">{id}</span>
+              <span className="min-w-11 shrink-0 font-mono text-faint">{id}</span>
               <span className="flex-1 text-muted">{e?.summary ?? 'Evidence record not in report'}</span>
               {e && <IndependenceBadge value={e.independence} compact />}
             </li>

@@ -1,0 +1,34 @@
+{
+  "schema_version": "mvp-signals-v1",
+  "recorded_at": "2026-01-15T09:15:00Z",
+  "observed_window": {
+    "start": "2026-01-15T09:00:00Z",
+    "end": "2026-01-15T09:15:00Z"
+  },
+  "signals": [
+    {
+      "signal_id": "sig-http-5xx",
+      "timestamp": "2026-01-15T09:12:00Z",
+      "source": "monitoring",
+      "component": "orders-api",
+      "name": "http_5xx_rate",
+      "kind": "metric_threshold",
+      "value": 0.18,
+      "baseline": 0.005,
+      "unit": "ratio",
+      "description": "HTTP 5xx ratio observed above its baseline."
+    },
+    {
+      "signal_id": "sig-latency-p95",
+      "timestamp": "2026-01-15T09:12:10Z",
+      "source": "monitoring",
+      "component": "orders-api",
+      "name": "request_latency_p95_ms",
+      "kind": "metric_threshold",
+      "value": 1450,
+      "baseline": 180,
+      "unit": "ms",
+      "description": "p95 request latency observed above its baseline."
+    }
+  ]
+}

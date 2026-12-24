@@ -1,0 +1,155 @@
+# Example T6 local live-integration configuration.
+# The demo service, Prometheus query endpoint and evidence endpoints are local
+# read-only HTTP GET sources. Credentials, if needed, are resolved from
+# environment variables named by credential_env and are never written to reports.
+run:
+  mode: LIVE
+  seed: 7
+  wall_clock_s: 900
+
+masking:
+  patterns_file: examples/live_patterns.yaml
+  entropy_threshold: 4.5
+
+gateway:
+  allowlist_verbs:
+    - read_text
+  sources:
+    live_demo:
+      kind: live_telemetry_http
+      base_url: http://127.0.0.1:8100
+      live_integration: true
+
+keystore:
+  mode: MEMORY
+
+output:
+  dir: runs/live
+  export_allowlist:
+    - run_id
+    - input_kind
+    - run_mode
+    - incident
+    - detected_signals
+    - evidence
+    - hypotheses
+    - diagnosis
+    - confidence
+    - read_only_audit
+    - deferred_features
+
+live:
+  schema_version: corroborix-live-config-v1
+  demo:
+    base_url: http://127.0.0.1:8100
+    service_name: corroborix-demo-service
+    component_name: checkout-api
+    environment: local-demo
+    baseline_metrics:
+      db_connection_pool_utilization: 0.35
+    unit_by_metric:
+      db_connection_pool_utilization: ratio
+      request_latency_p95_ms: ms
+      http_5xx_rate: ratio
+    service_config:
+      database:
+        max_connections: 10
+        pool_size: 10
+      http:
+        request_timeout_ms: 500
+      worker:
+        threads: 4
+    # Only real changes belong here. Fault scenarios are runtime toggles, not
+    # deployments, so the shipped demo has no change to report.
+    change_records: []
+    logs_limit: 500
+    base_latency_ms: 5
+    metric_history_limit: 16
+    metric_history_interval_s: 2
+    load_generator:
+      enabled: true
+      interval_ms: 100
+      requests_per_tick: 1
+    scenarios:
+      pool_exhaustion:
+        description: Database connection pool pressure with latency and request failures.
+        metrics:
+          db_connection_pool_utilization: 0.97
+        extra_latency_ms: 700
+        fail_requests: true
+        log_level: WARN
+        log_message: database connection pool exhausted while waiting for a database connection
+      latency_spike:
+        description: Elevated request latency without request failures.
+        metrics:
+          db_connection_pool_utilization: 0.35
+        extra_latency_ms: 650
+        fail_requests: false
+        log_level: WARN
+        log_message: slow database connection handling observed for request
+      error_burst:
+        description: Elevated request failures without added latency.
+        metrics:
+          db_connection_pool_utilization: 0.35
+        extra_latency_ms: 0
+        fail_requests: true
+        log_level: ERROR
+        log_message: request failed with 503 while database connection was unavailable
+
+  telemetry:
+    demo_base_url: http://127.0.0.1:8100
+    timeout_s: 2.0
+    max_response_bytes: 1000000
+    evidence_manifest_locator: /manifest.json
+    evidence_allowed_paths:
+      - /manifest.json
+      - /logs
+      - /config
+      - /changes
+      - /metrics/snapshot
+    metrics:
+      - metric: db_connection_pool_utilization
+        query: corroborix_demo_db_connection_pool_utilization
+        component_label: component
+        unit: ratio
+        kind: gauge
+        description: Database connection pool utilization emitted by the demo service.
+      - metric: request_latency_p95_ms
+        query: corroborix_demo_request_latency_p95_ms
+        component_label: component
+        unit: ms
+        kind: gauge
+        description: Recent request latency p95 emitted by the demo service.
+      - metric: http_5xx_rate
+        query: corroborix_demo_http_5xx_rate
+        component_label: component
+        unit: ratio
+        kind: gauge
+        description: Recent HTTP 5xx error rate emitted by the demo service.
+    prometheus:
+      base_url: http://127.0.0.1:9090
+      query_path: /api/v1/query_range
+      lookback_s: 20
+      step_s: 1
+      timeout_s: 3
+      poll_interval_s: 1
+      max_polls: 8
+      source_id: local-prometheus
+      # The emitter is whoever produced the data. Prometheus only relays the demo
+      # process, so it names that process; source_id still records the retrieval path.
+      emitter_id: corroborix-demo-process
+      # Prometheus scrapes the demo app's own metrics, so it is not a second,
+      # independent lineage from /metrics/snapshot.
+      lineage_id: demo-app-metric-stream
+
+  # Removes evidence offline and reports how stable the diagnosis is. Report-only: the
+  # diagnosis is the same with this on or off, and it makes no extra requests.
+  fragility:
+    enabled: true
+    max_scenarios: 500
+
+  detection_rules_file: examples/live_patterns.yaml
+  investigation_templates_file: examples/live_hypotheses.yaml
+  diagnosis_config_file: examples/diagnosis.yaml
+  state_file: runs/live/live_state.json
+  output_dir: runs/live

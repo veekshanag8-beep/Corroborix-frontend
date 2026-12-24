@@ -39,12 +39,12 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
   if (mock) {
     telLabel = 'Mock snapshot, not live';
   } else if (telemetry.error) {
-    telLabel = 'Disconnected';
+    telLabel = (telemetry.error as Error & { kind?: string }).kind === 'network' ? 'Backend offline' : 'Unavailable';
     telState = 'critical';
   } else if (telemetry.data) {
-    const s = telemetry.data.prometheus.status;
-    telLabel = s === 'connected' ? 'Prometheus connected' : s === 'disconnected' ? 'Prometheus disconnected' : 'Status unknown';
-    telState = s === 'connected' ? 'healthy' : s === 'disconnected' ? 'critical' : 'unknown';
+    const live = telemetry.source === 'live';
+    telLabel = live ? 'Prometheus live' : 'Last known samples';
+    telState = live ? 'healthy' : 'degraded';
   }
 
   const sections = ['monitor', 'analyse', 'system'] as const;

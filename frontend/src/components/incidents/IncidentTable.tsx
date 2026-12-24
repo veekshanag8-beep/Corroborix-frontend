@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { IncidentSummary } from '../../types/corroborix';
 import { cx, fmtDateTime } from '../../utils/format';
-import { ConfidenceBadge, SeverityBadge, StatusBadge } from '../common/Badges';
+import { ConditionBadge, ConfidenceBadge, SeverityBadge, StatusBadge } from '../common/Badges';
 
 export function IncidentTable({
   incidents,
@@ -23,7 +23,7 @@ export function IncidentTable({
             <th className="px-3 py-2 font-medium">Component</th>
             <th className="px-3 py-2 font-medium">Severity</th>
             <th className="px-3 py-2 font-medium">Detected</th>
-            {!compact && <th className="px-3 py-2 font-medium">Status</th>}
+            {!compact && <th className="px-3 py-2 font-medium">{incidents[0]?.conditionStatus ? 'Condition' : 'Status'}</th>}
             <th className="px-3 py-2 font-medium">Investigation</th>
             <th className="px-3 py-2 font-medium">Diagnosis</th>
             <th className="px-3 py-2 font-medium">Confidence</th>
@@ -48,12 +48,12 @@ export function IncidentTable({
               </td>
               <td className="px-3 py-2.5 text-muted">{i.component}</td>
               <td className="px-3 py-2.5">
-                <SeverityBadge severity={i.severity} />
+                <SeverityBadge severity={i.severity} label={i.severityLabel} />
               </td>
               <td className="tabular whitespace-nowrap px-3 py-2.5 text-xs text-muted">{fmtDateTime(i.detectedAt)}</td>
               {!compact && (
                 <td className="px-3 py-2.5">
-                  <StatusBadge status={i.status} />
+                  {i.conditionStatus ? <ConditionBadge value={i.conditionStatus} note={i.conditionNote} /> : <StatusBadge status={i.status} />}
                 </td>
               )}
               <td className="px-3 py-2.5">

@@ -28,13 +28,14 @@ export function EmptyState({ title, description, icon, action }: { title: string
 }
 
 export function ErrorState({ error, what }: { error: Error; what: string }) {
-  const network = (error as Error & { kind?: string }).kind === 'network';
+  const kind = (error as Error & { kind?: string }).kind;
+  const network = kind === 'network';
   return (
     <div className="flex items-start gap-3 rounded-md border border-danger/25 bg-danger/5 p-4">
       {network ? <PlugZap className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />}
       <div>
-        <p className="text-sm font-medium text-danger">{network ? 'Backend disconnected' : `Could not load ${what}`}</p>
-        <p className="mt-0.5 text-xs text-danger/70">{error.message}. Nothing is shown in place of this data.</p>
+        <p className="text-sm font-medium text-danger">{network ? 'Backend disconnected' : kind === 'unavailable' ? `No ${what} available` : `Could not load ${what}`}</p>
+        <p className="mt-0.5 text-xs text-danger/70">{error.message.replace(/\.$/, '')}. Nothing is shown in place of this data.</p>
       </div>
     </div>
   );
@@ -53,11 +54,12 @@ export function Async<T>({
   state: ApiState<T>;
   what: string;
   children: (data: T) => ReactNode;
-  notFound?: ReactNode;
+  notFound?: ReactNode | ((reason: string) => ReactNode);
   loading?: ReactNode;
 }) {
   if (state.loading && !state.data) return <>{loading ?? <LoadingState label={`Loading ${what}…`} />}</>;
-  if (state.notFound) return <>{notFound ?? <EmptyState title={`No ${what} available`} description="The backend has no record of this yet." />}</>;
+  if (state.notFound && typeof notFound === 'function') return <>{notFound(state.error?.message ?? '')}</>;
+  if (state.notFound) return <>{(notFound as ReactNode) ?? <EmptyState title={`No ${what} available`} description={state.error?.message} />}</>;
   if (state.error) return <ErrorState error={state.error} what={what} />;
   if (!state.data) return <EmptyState title={`No ${what}`} />;
   return <>{children(state.data)}</>;

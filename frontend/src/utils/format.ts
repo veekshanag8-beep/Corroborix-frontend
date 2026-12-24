@@ -1,4 +1,4 @@
-import type { ConfidenceGrade, Severity } from '../types/corroborix';
+import type { Comparator, ConfidenceGrade, MetricUnit, Severity } from '../types/corroborix';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -19,13 +19,25 @@ export function fmtDateTime(iso: string | null | undefined): string {
   return `${d.getUTCDate()} ${mon} ${fmtTime(iso)} UTC`;
 }
 
-export function fmtMetric(value: number, unit: '%' | 'ms'): string {
+export function fmtMetric(value: number, unit: MetricUnit): string {
+  if (unit === 'raw') return String(Number(value.toPrecision(4)));
   if (unit === 'ms') return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
   return `${value.toFixed(1)}%`;
 }
 
-export function crosses(value: number, comparator: '>' | '<', threshold: number): boolean {
-  return comparator === '>' ? value > threshold : value < threshold;
+export function crosses(value: number, comparator: Comparator, threshold: number): boolean {
+  switch (comparator) {
+    case '>':
+      return value > threshold;
+    case '≥':
+      return value >= threshold;
+    case '<':
+      return value < threshold;
+    case '≤':
+      return value <= threshold;
+    case '=':
+      return value === threshold;
+  }
 }
 
 const SEV_RANK: Record<Severity, number> = { 'SEV-1': 1, 'SEV-2': 2, 'SEV-3': 3, 'SEV-4': 4 };

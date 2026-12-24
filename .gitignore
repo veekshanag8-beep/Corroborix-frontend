@@ -1,6 +1,36 @@
-.claude/
-*.zip
+# Dependencies and build output
+.venv/
 node_modules/
 dist/
+build/
+*.egg-info/
+*.tsbuildinfo
+
+# Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.vite/
+
+# Runtime data: logs, process ids, Prometheus data, run artifacts
+.run/
+runs/
+*.log
+*.sqlite*
+*.db
+
+# Local configuration and secrets
 .env
-.env.local
+.env.*
+!.env.example
+*.key
+*.pem
+.secrets/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

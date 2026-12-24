@@ -1,0 +1,32 @@
+{
+  "schema_version": "mvp-report-contract-v1",
+  "status": "contract_only_not_implemented",
+  "description": "Eventual JSON report fields for the recorded offline Level 1 MVP. T0 defines this contract only; diagnosis and report generation are not implemented in T0/T2.",
+  "required_top_level_fields": {
+    "run_id": "Deterministic identifier for one recorded replay run.",
+    "input_kind": "Input classification, for example recorded_replay_bundle.",
+    "run_mode": "REPLAY for recorded offline bundles; never LIVE without an implemented gateway adapter.",
+    "incident": "Incident record created from abnormal signal detection, or an explicit not-created status.",
+    "detected_signals": "Signals that crossed configured detection thresholds with their provenance.",
+    "evidence": "Masked evidence references and summaries grounded in gateway retrievals.",
+    "hypotheses": "Competing generic cause hypotheses with supporting and contradicting evidence references.",
+    "diagnosis": "Selected supported hypothesis or an explicit abstention with reason.",
+    "confidence": "Clearly labelled MVP confidence heuristic; not the full specification grade or fragility verdict.",
+    "citations": "Diagnostic claims mapped to evidence identifiers, spans and retrieval provenance.",
+    "read_only_audit": "Summary of allowlisted reads, blocked write attempts, and source immutability checks.",
+    "deferred_features": "Explicit list of unimplemented B1, M2 and later capabilities."
+  },
+  "required_disclosures": [
+    "input_kind and run_mode accurately identify recorded replay data",
+    "live_integration is false unless a real gateway adapter is implemented",
+    "llm_used accurately reports whether an LLM participated",
+    "b1_complete and other completion flags reflect actual implementation status",
+    "deferred_features names unimplemented grading, fragility, bounds, live adapters and UI capabilities"
+  ],
+  "never_export": [
+    "raw_hmac",
+    "key_bytes",
+    "unmasked source text",
+    "raw_equal_verified while D-08 is pending"
+  ]
+}

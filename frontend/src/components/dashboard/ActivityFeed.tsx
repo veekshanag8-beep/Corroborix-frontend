@@ -1,7 +1,7 @@
-import { Activity, CircleSlash, Crosshair, Database, Microscope, Siren } from 'lucide-react';
+import { Activity, CheckCircle2, CircleSlash, Crosshair, Database, History, Microscope, Siren } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ActivityEvent, ActivityKind } from '../../types/corroborix';
-import { fmtTime } from '../../utils/format';
+import { fmtDateTime } from '../../utils/format';
 
 const META: Record<ActivityKind, { Icon: typeof Activity; color: string; to: string }> = {
   signal: { Icon: Activity, color: 'text-warn', to: '/monitoring' },
@@ -10,6 +10,8 @@ const META: Record<ActivityKind, { Icon: typeof Activity; color: string; to: str
   investigation: { Icon: Microscope, color: 'text-info', to: '/investigation' },
   diagnosis: { Icon: Crosshair, color: 'text-ok', to: '/diagnosis' },
   abstention: { Icon: CircleSlash, color: 'text-warn', to: '/diagnosis' },
+  resolution: { Icon: CheckCircle2, color: 'text-ok', to: '/incidents' },
+  run: { Icon: History, color: 'text-muted', to: '/audit' },
 };
 
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
@@ -30,7 +32,7 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
                 {e.text}
               </Link>
               <div className="tabular mt-0.5 text-[10.5px] text-faint">
-                {fmtTime(e.t)} UTC · {e.kind}
+                {fmtDateTime(e.t)} · {e.kind}
               </div>
             </div>
           </li>

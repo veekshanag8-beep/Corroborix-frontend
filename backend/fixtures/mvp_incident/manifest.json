@@ -1,0 +1,49 @@
+{
+  "schema_version": "mvp-bundle-v1",
+  "bundle_id": "recorded-mvp-incident-001",
+  "input_kind": "recorded_replay_bundle",
+  "recorded_replay": true,
+  "live_integration": false,
+  "description": "Recorded replay fixture for offline read-only demonstration. Not live platform data.",
+  "observed_window": {
+    "start": "2026-01-15T09:00:00Z",
+    "end": "2026-01-15T09:15:00Z"
+  },
+  "sources": [
+    {
+      "source_id": "incident-signals",
+      "locator": "signals.json",
+      "emitter_id": "monitoring-feed",
+      "lineage_id": "monitoring-feed-primary",
+      "kind": "signal_feed"
+    },
+    {
+      "source_id": "operational-metrics",
+      "locator": "metrics.json",
+      "emitter_id": "metrics-collector",
+      "lineage_id": "metrics-collector-primary",
+      "kind": "metric_snapshot"
+    },
+    {
+      "source_id": "service-logs",
+      "locator": "logs/events.log",
+      "emitter_id": "orders-api",
+      "lineage_id": "orders-api-instance-1",
+      "kind": "log_file"
+    },
+    {
+      "source_id": "service-config",
+      "locator": "config/app.yaml",
+      "emitter_id": "config-pipeline",
+      "lineage_id": "orders-api-config",
+      "kind": "config_snapshot"
+    },
+    {
+      "source_id": "change-feed",
+      "locator": "changes.json",
+      "emitter_id": "change-tracker",
+      "lineage_id": "change-tracker-primary",
+      "kind": "change_history"
+    }
+  ]
+}

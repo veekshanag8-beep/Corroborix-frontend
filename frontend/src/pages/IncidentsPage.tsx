@@ -5,7 +5,7 @@ import { buildReport, DATA_MODE } from '../services/api';
 import { useSelection } from '../hooks/selection';
 import { Button, Card, CONTROL_CLS, PageHeader } from '../components/common/Card';
 import { Async, EmptyState } from '../components/common/States';
-import { ConfidenceBadge, MockTag, SeverityBadge, StatusBadge } from '../components/common/Badges';
+import { ConditionBadge, ConfidenceBadge, SeverityBadge, SourceTag, StatusBadge } from '../components/common/Badges';
 import { IncidentTable } from '../components/incidents/IncidentTable';
 import type { IncidentStatus, IncidentSummary, Severity } from '../types/corroborix';
 import { downloadJson, fmtDateTime, severityRank } from '../utils/format';
@@ -68,7 +68,7 @@ export function IncidentsPage() {
         eyebrow="Incident management"
         title="Incidents"
         description="Every incident Corroborix opened from a detection rule, with the state of its investigation and diagnosis."
-        actions={DATA_MODE === 'mock' ? <MockTag /> : undefined}
+        actions={<SourceTag source={incidents.source} asOf={incidents.asOf} notice={incidents.notice} />}
       />
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -132,7 +132,7 @@ export function IncidentsPage() {
               filtered.length ? (
                 <IncidentTable incidents={filtered} selectedId={selectedId} onSelect={setSelectedId} />
               ) : (
-                <EmptyState title={all.length ? 'No incidents match these filters' : 'No incidents'} description={all.length ? 'Adjust or clear the filters.' : 'Nothing has crossed a detection threshold.'} />
+                <EmptyState title={all.length ? 'No incidents match these filters' : 'No incidents'} description={all.length ? 'Adjust or clear the filters.' : incidents.notice ?? 'Nothing has crossed a detection threshold.'} />
               )
             }
           </Async>
@@ -175,7 +175,7 @@ function IncidentDetail({
       <div>
         <div className="flex items-center gap-2">
           <span className="font-mono text-sm font-semibold text-fg">{i.id}</span>
-          <SeverityBadge severity={i.severity} />
+          <SeverityBadge severity={i.severity} label={i.severityLabel} />
         </div>
         <p className="mt-1 text-[13px] leading-snug text-fg/90">{i.title}</p>
       </div>
@@ -183,11 +183,14 @@ function IncidentDetail({
         <Row k="Component" v={i.component} />
         <Row k="Detected" v={fmtDateTime(i.detectedAt)} />
         <Row k="Status" v={<StatusBadge status={i.status} />} />
+        {i.conditionStatus && <Row k="Condition" v={<ConditionBadge value={i.conditionStatus} note={i.conditionNote} />} />}
+        {i.runId && <Row k="Recorded by run" v={<span className="break-all font-mono">{i.runId}</span>} />}
         <Row k="Investigation" v={<StatusBadge status={i.investigationStatus} />} />
         <Row k="Diagnosis" v={<StatusBadge status={i.diagnosisStatus} />} />
         <Row k="Confidence" v={<ConfidenceBadge grade={i.confidence} />} />
-        <Row k="Triggered rules" v={<span className="font-mono">{i.triggeredRules.join(', ')}</span>} />
+        <Row k="Triggered rules" v={<span className="break-words font-mono">{i.triggeredRules.join(', ')}</span>} />
       </dl>
+      {i.conditionNote && <p className="leading-relaxed text-muted">{i.conditionNote}</p>}
       <div className="flex flex-col gap-2">
         <Button variant="primary" icon={<Microscope className="h-3.5 w-3.5" />} onClick={() => onOpen('/investigation')}>
           Open investigation

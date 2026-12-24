@@ -1,0 +1,87 @@
+{
+  "schema_version": "mvp-metrics-v1",
+  "observed_window": {
+    "start": "2026-01-15T09:00:00Z",
+    "end": "2026-01-15T09:15:00Z"
+  },
+  "series": [
+    {
+      "name": "http_5xx_rate",
+      "component": "orders-api",
+      "unit": "ratio",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 0.004},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 0.005},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 0.012},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 0.075},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 0.18},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 0.17}
+      ]
+    },
+    {
+      "name": "request_latency_p95_ms",
+      "component": "orders-api",
+      "unit": "ms",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 175},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 180},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 420},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 960},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 1450},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 1390}
+      ]
+    },
+    {
+      "name": "db_connection_pool_utilization",
+      "component": "orders-api",
+      "unit": "ratio",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 0.32},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 0.35},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 0.71},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 0.94},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 0.97},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 0.96}
+      ]
+    },
+    {
+      "name": "cpu_utilization",
+      "component": "orders-api",
+      "unit": "ratio",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 0.41},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 0.42},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 0.45},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 0.49},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 0.51},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 0.52}
+      ]
+    },
+    {
+      "name": "memory_utilization",
+      "component": "orders-api",
+      "unit": "ratio",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 0.54},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 0.55},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 0.56},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 0.57},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 0.58},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 0.58}
+      ]
+    },
+    {
+      "name": "dependency_latency_p95_ms",
+      "component": "orders-db",
+      "unit": "ms",
+      "samples": [
+        {"timestamp": "2026-01-15T09:00:00Z", "value": 11},
+        {"timestamp": "2026-01-15T09:05:00Z", "value": 12},
+        {"timestamp": "2026-01-15T09:08:00Z", "value": 12},
+        {"timestamp": "2026-01-15T09:10:00Z", "value": 13},
+        {"timestamp": "2026-01-15T09:12:00Z", "value": 12},
+        {"timestamp": "2026-01-15T09:14:00Z", "value": 13}
+      ]
+    }
+  ]
+}

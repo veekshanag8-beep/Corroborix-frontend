@@ -1,6 +1,6 @@
 import { ChevronRight, Menu, RefreshCw } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useRefresh } from '../../hooks/refresh';
+import { AUTO_REFRESH_S, useRefresh } from '../../hooks/refresh';
 import { API_BASE_URL, DATA_MODE } from '../../services/api';
 import { fmtTime } from '../../utils/format';
 import { BADGE, EnvBadge } from '../common/Badges';
@@ -41,7 +41,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
           updated <span className="tabular text-muted">{lastUpdated ? `${fmtTime(lastUpdated, true)} UTC` : '—'}</span>
         </span>
 
-        <Tooltip side="bottom" text={mock ? 'Mock mode: no backend is contacted. Set VITE_DATA_MODE=api to connect.' : `Requests go to ${API_BASE_URL}`}>
+        <Tooltip side="bottom" text={mock ? 'Mock mode: no backend is contacted. Set VITE_DATA_MODE=api to connect.' : `Requests go to ${API_BASE_URL}. Data is requested again every ${AUTO_REFRESH_S} s.`}>
           <span className={cx(BADGE, mock ? 'text-mock ring-1 ring-inset ring-mock/35' : 'text-muted ring-1 ring-inset ring-line-strong')}>
             {mock ? 'Mock data' : 'API'}
           </span>

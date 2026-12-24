@@ -1,16 +1,18 @@
 import { BadgeCheck, CircleHelp, GitMerge, ShieldCheck } from 'lucide-react';
 import type {
   ConfidenceGrade,
+  DataSource,
   DiagnosisStatus,
   HealthState,
   HypothesisStatus,
   Independence,
   IncidentStatus,
+  IncidentSummary,
   InvestigationStatus,
   Severity,
 } from '../../types/corroborix';
 import { COLOR } from '../../theme/tokens';
-import { cx } from '../../utils/format';
+import { cx, fmtDateTime } from '../../utils/format';
 import { GLOSSARY, Tooltip } from './InfoTip';
 
 /** One badge shape for every badge: compact, mono, readable. */
@@ -19,7 +21,7 @@ export const BADGE = 'inline-flex h-5 items-center gap-1 whitespace-nowrap round
 const tint = (c: string) => ({ color: c, background: `${c}1A`, boxShadow: `inset 0 0 0 1px ${c}4D` });
 
 /* ── Severity: red/orange only, never gold. Text carries the level. ── */
-export function SeverityBadge({ severity }: { severity: Severity }) {
+export function SeverityBadge({ severity, label }: { severity: Severity; label?: string }) {
   const cls: Record<Severity, string> = {
     'SEV-1': 'bg-danger text-canvas',
     'SEV-2': 'bg-warn/15 text-warn ring-1 ring-inset ring-warn/40',
@@ -27,8 +29,9 @@ export function SeverityBadge({ severity }: { severity: Severity }) {
     'SEV-4': 'text-muted ring-1 ring-inset ring-line-strong',
   };
   return (
-    <span className={cx(BADGE, cls[severity])} aria-label={`Severity ${severity}`}>
+    <span className={cx(BADGE, cls[severity])} aria-label={`Severity ${severity}${label ? `, rule severity ${label}` : ''}`}>
       {severity}
+      {label && <span className="opacity-75">· {label}</span>}
     </span>
   );
 }
@@ -102,6 +105,7 @@ const STATUS_CLS: Record<AnyStatus, string> = {
   COMPLETE: 'text-ok ring-ok/40',
   FAILED: 'text-danger ring-danger/40',
   UNAVAILABLE: 'text-faint ring-line-strong',
+  NOT_RUN: 'text-faint ring-line-strong',
   SELECTED: 'text-ok ring-ok/40',
   REJECTED: 'text-danger ring-danger/40',
   INCONCLUSIVE: 'text-warn ring-warn/40',
@@ -112,8 +116,23 @@ export function StatusBadge({ status }: { status: AnyStatus }) {
   return (
     <span className={cx(BADGE, 'bg-canvas/40 ring-1 ring-inset', STATUS_CLS[status])}>
       {status === 'RUNNING' && <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-current" aria-hidden />}
-      {status}
+      {status.replace('_', ' ')}
     </span>
+  );
+}
+
+/** Whether the abnormal condition is still there, as far as the backend recorded. */
+export function ConditionBadge({ value, note }: { value: NonNullable<IncidentSummary['conditionStatus']>; note?: string }) {
+  const m = {
+    ACTIVE: { label: 'Active', cls: 'text-danger ring-danger/40' },
+    RESOLVED: { label: 'Cleared', cls: 'text-muted ring-line-strong' },
+    NOT_TRACKED: { label: 'Not tracked', cls: 'text-faint ring-line-strong' },
+    UNKNOWN: { label: 'Unknown', cls: 'text-faint ring-line-strong' },
+  }[value];
+  return (
+    <Tooltip text={note ?? ''}>
+      <span className={cx(BADGE, 'ring-1 ring-inset', m.cls)}>{m.label}</span>
+    </Tooltip>
   );
 }
 
@@ -141,6 +160,29 @@ export function MockTag({ className }: { className?: string }) {
   return (
     <Tooltip text="This data comes from the bundled demonstration dataset, not from the Corroborix backend.">
       <span className={cx(BADGE, 'text-mock ring-1 ring-inset ring-mock/35', className)}>Mock data</span>
+    </Tooltip>
+  );
+}
+
+const SOURCE: Record<Exclude<DataSource, 'mock'>, { label: string; cls: string; tip: string }> = {
+  live: { label: 'Live', cls: 'text-ok ring-ok/40', tip: 'Read from the running telemetry source for this request.' },
+  artifact: { label: 'From run artifact', cls: 'text-info ring-info/40', tip: 'Read from the artifact a past Corroborix run saved. Not live telemetry.' },
+  last_known: { label: 'Last known', cls: 'text-warn ring-warn/40', tip: 'Real telemetry, but not current.' },
+  unavailable: { label: 'Unavailable', cls: 'text-danger ring-danger/40', tip: 'No data could be retrieved.' },
+};
+
+/** Says where the data on screen came from and, unless it is live, when it was recorded. */
+export function SourceTag({ source, asOf, notice }: { source: DataSource | null; asOf?: string | null; notice?: string | null }) {
+  if (source === null) return null;
+  if (source === 'mock') return <MockTag />;
+  const m = SOURCE[source];
+  const recorded = asOf && source !== 'live' ? ` · ${fmtDateTime(asOf)}` : '';
+  return (
+    <Tooltip side="bottom" text={[m.tip, notice].filter(Boolean).join(' ')}>
+      <span className={cx(BADGE, 'ring-1 ring-inset', m.cls)} data-source={source}>
+        {m.label}
+        {recorded}
+      </span>
     </Tooltip>
   );
 }

@@ -1,32 +1,39 @@
 /**
  * Frontend models for Corroborix.
  *
- * NOTE: These were written WITHOUT access to the backend's Pydantic schemas.
- * They describe what the UI needs. When the real FastAPI schemas are available,
- * map them onto these types inside src/services/api/index.ts rather than
- * changing every page.
+ * They describe what the UI needs. The FastAPI payloads (src/types/backend.ts)
+ * are mapped onto them in one place: src/services/api/mappers.ts. Fields marked
+ * "backend only" are absent from the mock dataset.
  */
 
 export type Severity = 'SEV-1' | 'SEV-2' | 'SEV-3' | 'SEV-4';
 export type IncidentStatus = 'OPEN' | 'INVESTIGATING' | 'DIAGNOSED' | 'ABSTAINED' | 'RESOLVED';
-export type InvestigationStatus = 'PENDING' | 'RUNNING' | 'COMPLETE' | 'FAILED';
-export type DiagnosisStatus = 'DIAGNOSED' | 'ABSTAINED' | 'PENDING' | 'UNAVAILABLE';
+export type InvestigationStatus = 'PENDING' | 'RUNNING' | 'COMPLETE' | 'FAILED' | 'NOT_RUN';
+export type DiagnosisStatus = 'DIAGNOSED' | 'ABSTAINED' | 'PENDING' | 'UNAVAILABLE' | 'NOT_RUN';
 /** Ordinal grade. Never convert to a percentage. */
 export type ConfidenceGrade = 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE';
 export type Independence = 'VERIFIED_INDEPENDENT' | 'DECLARED_INDEPENDENT' | 'DEPENDENT' | 'UNKNOWN';
 
 /** Where a piece of data came from. Shown on every page. */
-export type DataSource = 'live' | 'last_known' | 'mock' | 'unavailable';
+export type DataSource = 'live' | 'artifact' | 'last_known' | 'mock' | 'unavailable';
 
 export interface ApiResult<T> {
   data: T;
   source: DataSource;
   fetchedAt: string;
+  /** When the backend recorded the underlying data. */
+  asOf?: string | null;
+  /** The backend's own remark about this data. */
+  notice?: string | null;
 }
 
 /* ───────────────────────── Telemetry ───────────────────────── */
 
-export type MetricKey = 'db_pool_utilization' | 'latency_p95_ms' | 'http_5xx_rate';
+export type KnownMetricKey = 'db_pool_utilization' | 'latency_p95_ms' | 'http_5xx_rate';
+/** The backend may be configured with other metrics; those keep their own name. */
+export type MetricKey = KnownMetricKey | (string & {});
+export type MetricUnit = '%' | 'ms' | 'raw';
+export type Comparator = '>' | '<' | '≥' | '≤' | '=';
 
 export interface MetricPoint {
   t: string;
@@ -35,17 +42,22 @@ export interface MetricPoint {
 
 export interface DetectionThreshold {
   ruleId: string;
-  comparator: '>' | '<';
+  comparator: Comparator;
   value: number;
 }
 
 export interface MetricSeries {
   key: MetricKey;
   label: string;
-  unit: '%' | 'ms';
+  unit: MetricUnit;
   component: string;
   query: string;
-  threshold: DetectionThreshold;
+  /** null = no rule compares this metric with a fixed limit */
+  threshold: DetectionThreshold | null;
+  /** Backend only: the rule in words when there is no fixed limit. */
+  ruleNote?: string | null;
+  /** Backend only: sampling step. Larger gaps are drawn as gaps. */
+  stepS?: number | null;
   points: MetricPoint[];
 }
 
@@ -55,19 +67,32 @@ export interface Observation {
   metric: MetricKey;
   component: string;
   value: number;
-  unit: '%' | 'ms';
-  crossedThreshold: boolean;
+  unit: MetricUnit;
+  /** null = not comparable with a fixed limit */
+  crossedThreshold: boolean | null;
 }
 
 export interface TriggeredRule {
   ruleId: string;
   name: string;
   metric: MetricKey;
-  comparator: '>' | '<';
+  comparator: Comparator;
   threshold: number;
   component: string;
   firstTriggeredAt: string;
   incidentId: string | null;
+  /** Backend only: the full rule in words. */
+  condition?: string;
+  /** Backend only: true = firing in the current window, false = recorded by a past run. */
+  firingNow?: boolean;
+}
+
+/** Backend only: the detector applied to the current window. */
+export interface DetectorState {
+  evaluated: boolean;
+  lookbackS: number | null;
+  incompleteMetrics: string[];
+  reason: string | null;
 }
 
 export type HealthState = 'healthy' | 'degraded' | 'critical' | 'unknown';
@@ -81,13 +106,16 @@ export interface ComponentHealth {
 export type ConnectionState = 'connected' | 'disconnected' | 'unknown';
 
 export interface TelemetrySnapshot {
-  prometheus: { status: ConnectionState; url: string; lastScrapeAt: string | null };
+  prometheus: { status: ConnectionState; url: string; newestSampleAt: string | null; detail?: string | null };
   windowStart: string;
   windowEnd: string;
   series: MetricSeries[];
   observations: Observation[];
   triggeredRules: TriggeredRule[];
   components: ComponentHealth[];
+  detector?: DetectorState;
+  ruleCount?: number;
+  stepS?: number | null;
 }
 
 /* ───────────────────────── Incidents ───────────────────────── */
@@ -103,9 +131,16 @@ export interface IncidentSummary {
   diagnosisStatus: DiagnosisStatus;
   confidence: ConfidenceGrade | null;
   triggeredRules: string[];
+  /** Backend only: the severity word the detection rule used. */
+  severityLabel?: string;
+  /** Backend only: whether the abnormal condition is still there, as far as recorded. */
+  conditionStatus?: 'ACTIVE' | 'RESOLVED' | 'NOT_TRACKED' | 'UNKNOWN';
+  conditionNote?: string;
+  runId?: string;
+  recordedAt?: string;
 }
 
-export type ActivityKind = 'signal' | 'incident' | 'evidence' | 'investigation' | 'diagnosis' | 'abstention';
+export type ActivityKind = 'signal' | 'incident' | 'evidence' | 'investigation' | 'diagnosis' | 'abstention' | 'resolution' | 'run';
 
 export interface ActivityEvent {
   id: string;
@@ -117,7 +152,7 @@ export interface ActivityEvent {
 
 /* ─────────────────────── Investigation ─────────────────────── */
 
-export type EvidenceType = 'metric' | 'log' | 'trace' | 'alert' | 'deploy_event' | 'dashboard_snapshot';
+export type EvidenceType = 'metric' | 'log' | 'trace' | 'alert' | 'deploy_event' | 'dashboard_snapshot' | 'configuration' | 'change_history' | 'source_manifest';
 
 /** A root a piece of data ultimately derives from (e.g. one exporter). */
 export interface Origin {
@@ -169,7 +204,8 @@ export type TimelineStage =
 
 export interface TimelineEvent {
   id: string;
-  t: string;
+  /** null = the backend records no time for this step */
+  t: string | null;
   stage: TimelineStage;
   title: string;
   detail: string;
@@ -179,7 +215,7 @@ export interface TimelineEvent {
 export interface Investigation {
   incidentId: string;
   status: InvestigationStatus;
-  startedAt: string;
+  startedAt: string | null;
   completedAt: string | null;
   timeline: TimelineEvent[];
   evidence: Evidence[];
@@ -187,6 +223,9 @@ export interface Investigation {
   sources: EvidenceSource[];
   origins: Origin[];
   observations: Observation[];
+  /** Backend only */
+  issues?: string[];
+  limitations?: string[];
 }
 
 /* ───────────────────────── Diagnosis ───────────────────────── */
@@ -225,6 +264,8 @@ export interface Diagnosis {
   confidence: ConfidenceGrade;
   summary: string;
   gradeRationale: string[];
+  /** Backend only: the full policy explanation, verbatim. */
+  gradeExplanation?: string;
   supporting: EvidenceRef[];
   contradicting: EvidenceRef[];
   missing: string[];
@@ -238,23 +279,48 @@ export interface Diagnosis {
 
 export interface RemovalTest {
   removed: string[];
-  resultingGrade: ConfidenceGrade;
-  rootCauseHolds: boolean;
+  /** null = not evaluated */
+  resultingGrade: ConfidenceGrade | null;
+  rootCauseHolds: boolean | null;
   note: string;
+  /** Backend only: did the leading hypothesis, grade and decision all stay the same? */
+  survived?: boolean | null;
+  kind?: string;
+}
+
+/** A count out of a total. Shown as "74 of 76", never as a probability. */
+export interface CountOf {
+  n: number;
+  of: number;
+}
+
+/** Backend only: what the stability analysis measured, beyond the removal list. */
+export interface FragilityDetail {
+  metricLabel: string | null;
+  robustness: CountOf | null;
+  sameLeader: CountOf | null;
+  notEvaluated: number;
+  bounds: { lower: number; upper: number; exact: boolean } | null;
+  loadBearing: { target: string; kind: string; category: string; explanation: string }[];
+  challenges: { target: string; kind: string; result: string }[];
+  challengesEvaluated: number;
+  limitations: string[];
 }
 
 export interface FragilityResult {
   incidentId: string;
   available: boolean;
   unavailableReason: string | null;
-  stability: 'STABLE' | 'FRAGILE' | 'UNSTABLE' | null;
-  nominalConfirmations: number;
-  effectiveIndependentOrigins: number;
-  verifiedIndependentOrigins: number;
+  stability: 'STABLE' | 'FRAGILE' | 'UNSTABLE' | 'UNTESTED' | 'INCOMPLETE' | null;
+  /** null = not counted, because there is no leading hypothesis */
+  nominalConfirmations: number | null;
+  effectiveIndependentOrigins: number | null;
+  verifiedIndependentOrigins: number | null;
   loadBearing: string[];
   removalTests: RemovalTest[];
   unresolvedDependencies: string[];
   note: string;
+  detail?: FragilityDetail;
 }
 
 /* ─────────────────────────── Audit ─────────────────────────── */
@@ -274,6 +340,18 @@ export interface AuditEvent {
   readOnlyVerified: boolean | null;
 }
 
+export interface AuditLog {
+  events: AuditEvent[];
+  /** Totals. The backend records how many calls were refused, not each one. */
+  blocked: number;
+  rejected: number;
+  refusalsItemised: boolean;
+  gatewayCalls: number | null;
+  mode: string | null;
+  allVerified: boolean;
+  truncated: boolean;
+}
+
 /* ─────────────────────────── System ─────────────────────────── */
 
 export interface KeyValue {
@@ -291,4 +369,9 @@ export interface SystemInfo {
   investigation: KeyValue[];
   lastSuccessfulCollection: string | null;
   frontendVersion: string;
+  /** Backend only */
+  problem?: string | null;
+  lastRunRecordedAt?: string | null;
+  artifacts?: { location: string; valid: number; withoutIncident: number; invalid: { name: string; reason: string }[] } | null;
+  notImplemented?: string[];
 }

@@ -4,9 +4,8 @@ Incident investigation dashboard for **Corroborix: Independence-Aware Root Cause
 
 React + TypeScript + Vite + Tailwind CSS v4 + Recharts + React Flow + Lucide.
 
-> **Status: built against MOCK data.** The backend repository was not available while this was written, so every
-> type in `src/types/corroborix.ts` and every endpoint in `src/services/api/index.ts` is a *proposal*. In mock mode
-> the UI labels all data as mock (banner, header badge, per-card tags) and never presents it as live.
+It shows real data from the Corroborix dashboard API. A bundled mock dataset remains available and is always labelled
+as mock. For the full system, see the [project README](../README.md).
 
 ## Run it (Windows, PowerShell)
 
@@ -14,11 +13,12 @@ Requires Node.js 20+ (`winget install OpenJS.NodeJS.LTS`).
 
 ```powershell
 cd frontend
-npm install
+npm ci
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173.
+This expects the API on port 8000. Open http://localhost:5173.
 
 Other commands:
 
@@ -35,21 +35,11 @@ Copy `.env.example` to `.env`:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `VITE_DATA_MODE` | `mock` | `mock` uses the bundled demo scenario. `api` calls the backend. Failures are shown as errors and are **never** replaced by mock data. |
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | FastAPI base URL. Check it against the backend's uvicorn config. |
+| `VITE_DATA_MODE` | `mock` if unset; `.env.example` sets `api` | `mock` uses the bundled demo scenario. `api` calls the backend. Failures are shown as errors and are **never** replaced by mock data. |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | FastAPI base URL. |
 
-### Running with the backend
-
-```powershell
-# terminal 1: backend (adjust to the real entry point)
-uvicorn corroborix.api:app --port 8000
-
-# terminal 2: frontend
-cd frontend
-$env:VITE_DATA_MODE = "api"; $env:VITE_API_BASE_URL = "http://127.0.0.1:8000"; npm run dev
-```
-
-The backend must allow CORS from `http://localhost:5173`.
+The API allows requests from `http://localhost:5173` and `http://127.0.0.1:5173`. Set `CORROBORIX_CORS_ORIGINS` on the
+backend to use another origin.
 
 ## Pages
 
@@ -74,42 +64,44 @@ There are no remediation, restart, rollback or config-changing controls anywhere
 - Effective-origin counts and fragility come only from the backend's fragility result. If it is missing, the page says
   so and shows no score.
 - Abstentions are shown prominently with reason, missing evidence, uncertainty and next steps. No root cause is substituted.
+- In `api` mode every page shows its data source: live telemetry, run artifact with its time, last known, or unavailable.
+- “Not run”, “abstained” and “unavailable” are different states with different messages.
+- Fragility is shown as counts and labelled report-only and not a probability.
 - A failed request clears the data and shows an error. Mock data is never used as a fallback in `api` mode.
 
 ## Architecture
 
 ```
 src/
-  types/corroborix.ts        UI models (map backend schemas onto these)
+  types/corroborix.ts        UI models
+  types/backend.ts           API response schemas
   services/api/
     index.ts                 the only place that calls the backend; also builds the export report
     client.ts                fetch wrapper, DATA_MODE, ApiError
+    mappers.ts               the only place that maps API schemas to UI models (+ tests)
     mock/                    demonstration scenario (telemetry, incidents, audit, system)
   hooks/                     useApi, refresh context, incident selection
   utils/                     formatting, provenance graph builder (+ tests)
   components/
     layout/ common/ charts/ dashboard/ incidents/ investigation/ diagnosis/ evidence/
-  pages/                     one file per route
+  pages/                     one file per route (+ page tests)
+  test/                      captured API responses used by the tests
 ```
 
-## Backend endpoints needed
+## Backend endpoints used
 
-None of these were confirmed against the real FastAPI app. They are the smallest set the UI needs. Paths and shapes
-can change: adjust `src/services/api/index.ts` only.
+| Path (all `GET`) | Used by |
+| --- | --- |
+| `/api/incidents` | Overview, Incidents, all pickers |
+| `/api/incidents/{id}/investigation` | Investigation, Diagnosis, Integrity |
+| `/api/incidents/{id}/diagnosis` | Diagnosis, Overview |
+| `/api/incidents/{id}/fragility` | Integrity, Overview |
+| `/api/telemetry?window=60m` | Overview, Monitoring, sidebar |
+| `/api/audit` | Audit |
+| `/api/activity` | Overview |
+| `/api/system` | Settings |
 
-| Method & path | Used by | Returns (type in `src/types/corroborix.ts`) |
-| --- | --- | --- |
-| `GET /api/incidents` | Overview, Incidents, all pickers | `IncidentSummary[]` |
-| `GET /api/incidents/{id}/investigation` | Investigation, Diagnosis, Integrity | `Investigation` (timeline, evidence with lineage + independence, facts, sources, origins) |
-| `GET /api/incidents/{id}/diagnosis` | Diagnosis, Overview spotlight | `Diagnosis` (incl. `abstention`, `gradeRationale`, `hypotheses`) |
-| `GET /api/incidents/{id}/fragility` | Integrity, Overview spotlight | `FragilityResult` (`available: false` + reason when not computed) |
-| `GET /api/telemetry?window=60m` | Overview, Monitoring, sidebar | `TelemetrySnapshot` (series with thresholds, observations, triggered rules, component health, Prometheus status) |
-| `GET /api/audit[?incident_id=]` | Audit | `AuditEvent[]` with `readOnlyVerified` |
-| `GET /api/activity` | Overview | `ActivityEvent[]` |
-| `GET /api/system` | Settings | `SystemInfo` |
-
-Smallest FastAPI addition, if the backend already writes a live report JSON: serve that file's sections through these
-read-only `GET` routes and enable `CORSMiddleware` for `http://localhost:5173`. No write endpoints are needed.
+In `api` mode the page requests data again every 15 seconds while its tab is visible.
 
 ## Mock scenario
 

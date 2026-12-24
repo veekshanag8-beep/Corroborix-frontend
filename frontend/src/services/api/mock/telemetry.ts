@@ -75,7 +75,7 @@ const series: MetricSeries[] = [
 ];
 
 export const mockTelemetry: TelemetrySnapshot = {
-  prometheus: { status: 'connected', url: 'http://prometheus.mock.local:9090', lastScrapeAt: atMinute(WINDOW_MIN) },
+  prometheus: { status: 'connected', url: 'http://prometheus.mock.local:9090', newestSampleAt: atMinute(WINDOW_MIN) },
   windowStart: atMinute(0),
   windowEnd: atMinute(WINDOW_MIN),
   series,

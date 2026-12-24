@@ -5,9 +5,10 @@ import { useApi } from '../hooks/useApi';
 import { useIncidentRoute } from '../hooks/selection';
 import { Card, PageHeader } from '../components/common/Card';
 import { Async, EmptyState, LoadingState } from '../components/common/States';
-import { IndependenceBadge, MockTag } from '../components/common/Badges';
+import { IndependenceBadge, SourceTag } from '../components/common/Badges';
 import { GLOSSARY } from '../components/common/InfoTip';
 import { IncidentPicker } from '../components/incidents/IncidentPicker';
+import { NoIncident } from '../components/incidents/NoIncident';
 import { ProvenanceGraph } from '../components/evidence/ProvenanceGraph';
 import { NodeDetail } from '../components/evidence/NodeDetail';
 import { FragilityPanel } from '../components/evidence/FragilityPanel';
@@ -27,34 +28,34 @@ export function IntegrityPage() {
       <PageHeader
         eyebrow="Evidence integrity"
         title="Independence-aware provenance"
-        description="Where each piece of evidence really comes from. Records that share an upstream origin are not independent confirmations, however many there are."
+        description="Where each piece of evidence really comes from. Records that share an upstream origin are not independent confirmations, however many there are. Classes come from recorded provenance."
         actions={
           <>
-            {DATA_MODE === 'mock' && <MockTag />}
+            <SourceTag source={inv.source} asOf={inv.asOf} notice={inv.notice} />
             <IncidentPicker basePath="/integrity" value={incidentId} />
           </>
         }
       />
       {!incidentId ? (
-        <LoadingState label="Selecting incident…" />
+        <NoIncident />
       ) : (
         <Async
           state={inv}
           what="provenance data"
-          notFound={
+          notFound={(reason) => (
             <Card>
-              <EmptyState title={`No provenance data for ${incidentId}`} description="Evidence integrity needs an investigation report with sources and origins." />
+              <EmptyState title={`No provenance data for ${incidentId}`} description={`Evidence integrity needs an investigation report with sources and origins. ${reason}`} />
             </Card>
-          }
+          )}
         >
-          {(data) => <IntegrityBody inv={data} diag={diag.data} frag={frag.data} fragLoading={frag.loading} fragError={frag.error && !frag.notFound ? frag.error : null} />}
+          {(data) => <IntegrityBody inv={data} diag={diag.data} frag={frag.data} fragLoading={frag.loading} fragError={frag.error && !frag.notFound ? frag.error : null} fragReason={frag.notFound ? frag.error?.message : null} />}
         </Async>
       )}
     </>
   );
 }
 
-function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Investigation; diag: Diagnosis | null; frag: FragilityResult | null; fragLoading: boolean; fragError: Error | null }) {
+function IntegrityBody({ inv, diag, frag, fragLoading, fragError, fragReason }: { inv: Investigation; diag: Diagnosis | null; frag: FragilityResult | null; fragLoading: boolean; fragError: Error | null; fragReason?: string | null }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [showHyp, setShowHyp] = useState(true);
   const supportIds = diag?.supporting.map((s) => s.evidenceId) ?? [];
@@ -117,12 +118,17 @@ function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Inves
                 </li>
               ))}
             </ul>
+            {DATA_MODE === 'api' && (
+              <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-muted">
+                This version has no independence verifier. No evidence can reach “Verified independent”, and nothing here proves that sources are independent.
+              </p>
+            )}
           </Card>
         </div>
       </div>
 
       <Card title="Fragility analysis" info={GLOSSARY.fragility}>
-        {fragLoading && !frag ? <LoadingState label="Loading fragility result…" /> : fragError ? <p className="text-xs text-danger">Could not load fragility result: {fragError.message}</p> : <FragilityPanel f={frag} onPick={setSelected} />}
+        {fragLoading && !frag ? <LoadingState label="Loading fragility result…" /> : fragError ? <p className="text-xs text-danger">Could not load fragility result: {fragError.message}</p> : <FragilityPanel f={frag} reason={fragReason} onPick={setSelected} />}
       </Card>
     </>
   );

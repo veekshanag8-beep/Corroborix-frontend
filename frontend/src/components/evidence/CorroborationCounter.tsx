@@ -54,7 +54,7 @@ export function CorroborationCounter({
                           className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-[8.5px] font-semibold"
                           style={{ background: `${m.color}22`, color: m.color, boxShadow: `inset 0 0 0 1.5px ${m.color}` }}
                         >
-                          {e.id.replace('EV-', '')}
+                          {e.id.replace('EV-', '').slice(0, 4)}
                         </span>
                       </Tooltip>
                     );
@@ -72,16 +72,16 @@ export function CorroborationCounter({
       </div>
 
       <div className="flex items-center gap-3 rounded-lg border border-line bg-canvas/60 px-4 py-3">
-        {fragility ? (
+        {fragility && fragility.nominalConfirmations !== null ? (
           <>
-            <Count n={fragility.nominalConfirmations} label="records agree" />
+            <Count n={fragility.nominalConfirmations} label="supporting records" />
             <ArrowRight className="h-4 w-4 text-faint" />
-            <Count n={fragility.effectiveIndependentOrigins} label="independent origins" accent tip={GLOSSARY.effectiveOrigins} />
+            <Count n={fragility.effectiveIndependentOrigins ?? 0} label="effective origins" accent tip={GLOSSARY.effectiveOrigins} />
             <span className="h-8 w-px bg-line" />
-            <Count n={fragility.verifiedIndependentOrigins} label="verified" color={COLOR.ok} />
+            <Count n={fragility.verifiedIndependentOrigins ?? 0} label="verified independent" color={fragility.verifiedIndependentOrigins ? COLOR.ok : COLOR.muted} />
           </>
         ) : (
-          <p className="max-w-[220px] text-xs text-faint">Effective origin counts were not provided by the backend for this incident.</p>
+          <p className="max-w-[220px] text-xs text-faint">{fragility ? 'Origins are not counted for this incident: there is no leading hypothesis to support.' : 'Effective origin counts were not provided by the backend for this incident.'}</p>
         )}
       </div>
     </div>

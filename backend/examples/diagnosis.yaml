@@ -1,0 +1,40 @@
+# Transparent, configurable T5 diagnosis policy. These thresholds are evidence
+# sufficiency and confidence-grade criteria, not calibrated probabilities.
+schema_version: mvp-diagnosis-config-v1
+eligibility:
+  min_supporting_links: 1
+  min_supporting_facts: 1
+  min_attributed_components: 1
+  max_contradicting_links: 1
+  max_missing_evidence: 2
+  max_unresolved_assumptions: 2
+confidence:
+  high:
+    min_supporting_links: 2
+    min_supporting_facts: 2
+    min_distinct_retrievals: 2
+    min_distinct_lineages: 2
+    min_independent_origins: 2
+    max_contradicting_links: 0
+    max_missing_evidence: 0
+    require_complete_support_coverage: true
+    require_no_unresolved_assumptions: true
+  medium:
+    min_supporting_links: 1
+    min_supporting_facts: 1
+    min_distinct_retrievals: 1
+    max_contradicting_links: 1
+    max_missing_evidence: 1
+    require_complete_support_coverage: false
+    require_no_unresolved_assumptions: false
+independence:
+  # Operator-asserted emitter chains. A shared hop means DEPENDENT; disjoint
+  # chains mean DECLARED_INDEPENDENT, never verified. Both demo streams come
+  # from one process, so the shipped demo cannot reach HIGH.
+  emitter_chains:
+    corroborix-demo-process: [corroborix-demo-process]
+    # For live configurations that keep the default Prometheus emitter id.
+    prometheus-http-api: [corroborix-demo-process, prometheus-server]
+  # Each entry: {lineages: [a, b], reason: "..."}. Unlisted pairs stay UNKNOWN.
+  declared_independent: []
+  declared_may_support_high: false

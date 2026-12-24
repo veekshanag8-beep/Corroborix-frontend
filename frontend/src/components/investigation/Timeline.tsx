@@ -33,7 +33,7 @@ export function InvestigationTimeline({ events, running }: { events: TimelineEve
                 <span className="ui-label" style={{ color: s.color }}>
                   {s.label}
                 </span>
-                <span className="tabular text-[10.5px] text-faint">{fmtTime(e.t)} UTC</span>
+                <span className="tabular text-[10.5px] text-faint">{e.t ? `${fmtTime(e.t, true)} UTC` : 'time not recorded'}</span>
               </div>
               <div className="mt-0.5 text-[13px] font-medium text-fg">{e.title}</div>
               <p className="mt-0.5 text-xs leading-relaxed text-muted">{e.detail}</p>

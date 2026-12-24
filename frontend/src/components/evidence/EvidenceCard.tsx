@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Bell, ChevronDown, FileText, GitCommitHorizontal, LayoutPanelTop, LineChart, Lock, Route, Waypoints } from 'lucide-react';
+import { Bell, ChevronDown, FileText, GitCommitHorizontal, LayoutPanelTop, LineChart, ListTree, Lock, Route, SlidersHorizontal, Waypoints } from 'lucide-react';
 import type { Evidence, EvidenceType, Fact } from '../../types/corroborix';
 import { cx, fmtTime } from '../../utils/format';
 import { IndependenceBadge } from '../common/Badges';
@@ -11,6 +11,9 @@ export const EVIDENCE_ICON: Record<EvidenceType, typeof FileText> = {
   alert: Bell,
   deploy_event: GitCommitHorizontal,
   dashboard_snapshot: LayoutPanelTop,
+  configuration: SlidersHorizontal,
+  change_history: GitCommitHorizontal,
+  source_manifest: ListTree,
 };
 
 export function LineageChain({ lineage }: { lineage: string[] }) {
@@ -104,17 +107,17 @@ export function EvidenceCard({
           {related.length > 0 && (
             <div>
               <div className="mb-1 ui-label text-faint">Extracted facts</div>
-              <ul className="space-y-1">
+              <ul className="max-h-64 space-y-1 overflow-y-auto">
                 {related.map((f) => (
                   <li key={f.id} className="flex gap-2 text-muted">
-                    <span className="font-mono text-faint">{f.id}</span>
-                    {f.statement}
+                    <span className="shrink-0 font-mono text-faint">{f.id}</span>
+                    <span className="min-w-0 break-words">{f.statement}</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
-          <div className="font-mono text-[10.5px] text-faint">content hash {evidence.contentHash}</div>
+          <div className="break-all font-mono text-[10.5px] text-faint">content hash {evidence.contentHash}</div>
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@ import { api, API_BASE_URL, DATA_MODE } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { Card, PageHeader } from '../components/common/Card';
 import { Async } from '../components/common/States';
-import { HealthDot, MockTag } from '../components/common/Badges';
+import { HealthDot, SourceTag } from '../components/common/Badges';
 import type { ConnectionState, KeyValue } from '../types/corroborix';
 import { fmtDateTime } from '../utils/format';
 
@@ -16,10 +16,10 @@ export function SettingsPage() {
       <PageHeader
         eyebrow="System"
         title="Settings"
-        description="Read-only view of how this Corroborix instance is configured. Nothing on this page changes the investigated systems."
+        description="Read-only view of how this Corroborix instance is configured. Nothing can be changed here: configuration is read from files on the backend."
         actions={
           <>
-            {DATA_MODE === 'mock' && <MockTag />}
+            <SourceTag source={sys.source} asOf={sys.asOf} notice={sys.notice} />
             <span className="inline-flex items-center gap-1 rounded-md bg-raised px-2 py-1 text-[11px] text-muted ring-1 ring-line-strong">
               <Lock className="h-3 w-3" /> Read-only
             </span>
@@ -59,12 +59,14 @@ export function SettingsPage() {
                   <HealthDot state={health(s.prometheus.status)} />
                   <span className="text-fg">{s.prometheus.status}</span>
                 </div>
-                <KVList items={[{ key: 'URL', value: s.prometheus.url }, { key: 'Last successful collection', value: fmtDateTime(s.lastSuccessfulCollection) }]} />
+                <KVList items={[{ key: 'URL', value: s.prometheus.url }, s.lastRunRecordedAt === undefined ? { key: 'Last successful collection', value: fmtDateTime(s.lastSuccessfulCollection) } : { key: 'Last recorded run', value: fmtDateTime(s.lastRunRecordedAt) }]} />
               </Card>
             </>
           )}
         </Async>
       </div>
+
+      {sys.data?.problem && <p className="mb-3 rounded-md border border-danger/25 bg-danger/5 p-4 text-sm text-danger">{sys.data.problem}</p>}
 
       {sys.data && (
         <div className="grid gap-4 lg:grid-cols-3">
@@ -88,6 +90,26 @@ export function SettingsPage() {
           <Card title="Investigation configuration">
             <KVList items={sys.data.investigation} />
           </Card>
+          {sys.data.artifacts && (
+            <Card title="Run artifacts">
+              <KVList
+                items={[
+                  { key: 'Directory', value: sys.data.artifacts.location, hint: 'on the backend' },
+                  { key: 'Valid runs', value: String(sys.data.artifacts.valid), hint: `${sys.data.artifacts.withoutIncident} without a new incident` },
+                  { key: 'Invalid files', value: sys.data.artifacts.invalid.map((i) => `${i.name}: ${i.reason}`).join('; ') || 'none' },
+                ]}
+              />
+            </Card>
+          )}
+          {!!sys.data.notImplemented?.length && (
+            <Card title="Not implemented in this version" className="lg:col-span-2">
+              <ul className="space-y-1.5 text-xs leading-relaxed text-muted">
+                {sys.data.notImplemented.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
       )}
     </>

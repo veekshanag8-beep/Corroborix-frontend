@@ -1,0 +1,31 @@
+{
+  "schema_version": "mvp-changes-v1",
+  "observed_window": {
+    "start": "2026-01-15T09:00:00Z",
+    "end": "2026-01-15T09:15:00Z"
+  },
+  "changes": [
+    {
+      "change_id": "chg-1039",
+      "timestamp": "2026-01-15T08:40:00Z",
+      "component": "notifications-worker",
+      "change_type": "config_update",
+      "parameter": "retry.max_attempts",
+      "old_value": "3",
+      "new_value": "5",
+      "actor": "deploy-pipeline",
+      "summary": "Applied retry configuration update."
+    },
+    {
+      "change_id": "chg-1042",
+      "timestamp": "2026-01-15T09:06:00Z",
+      "component": "orders-api",
+      "change_type": "config_update",
+      "parameter": "database.max_connections",
+      "old_value": "50",
+      "new_value": "10",
+      "actor": "deploy-pipeline",
+      "summary": "Applied database connection pool configuration update."
+    }
+  ]
+}

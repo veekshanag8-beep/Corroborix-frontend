@@ -31,7 +31,7 @@ const OriginNode = memo(({ data }: NodeProps<FlowNode>) => {
       <div className="mt-0.5 text-[12px] font-medium leading-tight text-fg">{data.label}</div>
       {shared && !data.unresolved && (
         <div className="mt-1.5 rounded bg-warn/10 px-1.5 py-1 text-[10px] leading-tight text-warn">
-          {data.fanOut} evidence items → <strong>1 independent confirmation</strong>
+          {data.fanOut} evidence items → <strong>1 origin</strong>
         </div>
       )}
       <Handle type="source" position={Position.Right} className={handle} />

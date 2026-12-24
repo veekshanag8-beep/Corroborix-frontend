@@ -1,0 +1,274 @@
+# Generic competing-hypothesis templates for the MVP.
+# Templates describe reusable cause categories. They contain no incident-specific
+# component names, thresholds or expected diagnosis.
+schema_version: mvp-hypothesis-templates-v1
+description: Generic cause categories evaluated later by the diagnosis stage.
+hypotheses:
+  - id: recent_change_regression
+    label: A recent change introduced the abnormal behavior
+    cause_category: change_regression
+    supports:
+      - predicate: change_before_symptom
+        description: A relevant change precedes first detection within the configured window.
+      - predicate: changed_parameter_matches_resource
+        description: The changed parameter and value match current configuration for a resource showing abnormal pressure or depletion.
+      - predicate: change_corroborated_by_abnormal_log
+        description: Warning or error logs share the changed resource and precede first detection.
+    contradicts:
+      - predicate: unrelated_component_change_only
+        description: Changes exist only for components outside the affected path.
+
+  - id: resource_saturation
+    label: Resource pressure or exhaustion caused the abnormal behavior
+    cause_category: resource_saturation
+    supports:
+      - predicate: resource_metric_near_capacity
+        description: A resource metric rises near its configured capacity or threshold before failures.
+      - predicate: saturation_precedes_symptoms
+        description: A warning or error log about the saturated resource precedes first detection within the configured window.
+    contradicts: []
+
+  - id: transient_or_false_alarm
+    label: The signal is transient, isolated or a false alarm
+    cause_category: false_alarm_or_transient
+    supports:
+      - predicate: signal_isolated_without_corroboration
+        description: No warning or error log accompanies the signal (metrics and changes are not examined).
+      - predicate: signal_recovers_without_intervention
+        description: Observed values return to baseline within the observation window.
+    contradicts:
+      - predicate: corroborated_by_multiple_observations
+        description: Independent recorded observations show a sustained or worsening condition.
+      - predicate: symptoms_persist_or_expand
+        description: Abnormal observations persist or spread during the observed window.
+
+# T4 machine-evaluable investigation rules. These remain generic predicates over
+# normalized facts; they contain no incident IDs or expected root-cause mapping.
+investigation:
+  schema_version: mvp-investigation-rules-v1
+  source_rules:
+    - id: rule-change-history
+      source_kind: change_history
+      parser: change_records
+      fact_type: change_event
+      statement_fact_type: change_statement
+    - id: rule-logs
+      source_kind: log_file
+      parser: log_lines
+      fact_type: log_event
+    - id: rule-config
+      source_kind: config_snapshot
+      parser: yaml_config
+      fact_type: config_value
+    - id: rule-metrics
+      source_kind: metric_snapshot
+      parser: metric_samples
+      fact_type: metric_sample
+
+  derivations:
+    - id: derive-change-config-match
+      kind: join_equality
+      output_fact_type: change_config_match
+      left_fact_type: change_event
+      left_field: parameter
+      right_fact_type: config_value
+      right_field: path
+      attributes:
+        change_id: left.change_id
+        parameter: left.parameter
+        config_path: right.path
+        old_value: left.old_value
+        changed_value: left.new_value
+        configured_value: right.value
+      component_from: left
+      timestamp_from: left
+      statement: "Change {left.change_id} set {left.parameter} to {left.new_value}; current configuration records {right.path}={right.value}."
+
+  predicates:
+    - id: change_before_symptom
+      kind: exists
+      fact_type: change_event
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+
+    - id: changed_parameter_matches_resource
+      implied_by: change_before_symptom
+      kind: exists
+      fact_type: change_config_match
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+        - field: changed_value
+          op: eq_field
+          other_field: configured_value
+      related:
+        - fact_type: detected_signal
+          main_field: parameter
+          field: metric
+          min_shared_tokens: 1
+
+    - id: change_corroborated_by_abnormal_log
+      implied_by: change_before_symptom
+      kind: exists
+      fact_type: change_config_match
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+        - field: changed_value
+          op: eq_field
+          other_field: configured_value
+      related:
+        - fact_type: log_event
+          main_field: parameter
+          field: message
+          min_shared_tokens: 1
+          where:
+            - field: component
+              op: in_relevant_components
+            - field: level
+              op: in
+              value: [WARN, ERROR]
+            - field: timestamp
+              op: within_s_before_first_detection
+              value: 3600
+
+    - id: no_relevant_change_before_symptom
+      kind: not_exists
+      fact_type: change_event
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+
+    - id: unrelated_component_change_only
+      kind: exists
+      fact_type: change_event
+      where:
+        - field: component
+          op: not_in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+      absent:
+        - field: component
+          op: in_relevant_components
+        - field: timestamp
+          op: within_s_before_first_detection
+          value: 3600
+
+    - id: resource_metric_near_capacity
+      kind: metric_breach
+      fact_type: metric_sample
+      where:
+        - field: component
+          op: in_relevant_components
+      metric_check:
+        window_before_s: 3600
+        window_after_s: 3600
+        min_samples: 3
+        min_span_s: 300
+        max_gap_s: 600
+        # Demo resource metrics and limits. Edit for another system.
+        selectors: &resource_selectors
+          - metric: "*utilization*"
+            unit: ratio
+            unhealthy_comparator: gte
+            unhealthy_threshold: 0.9
+            healthy_max: 0.8
+
+    - id: saturation_precedes_symptoms
+      implied_by: resource_metric_near_capacity
+      kind: log_precedes_metric_breach
+      fact_type: metric_sample
+      log_correlation:
+        levels: [WARN, ERROR]
+        within_s_before_first_detection: 3600
+        max_lag_s: 600
+      where:
+        - field: component
+          op: in_relevant_components
+      metric_check:
+        window_before_s: 3600
+        window_after_s: 3600
+        min_samples: 3
+        min_span_s: 300
+        max_gap_s: 600
+        selectors: *resource_selectors
+
+    - id: resource_metrics_stable
+      kind: metric_within_range
+      fact_type: metric_sample
+      where:
+        - field: component
+          op: in_relevant_components
+      metric_check:
+        window_before_s: 3600
+        window_after_s: 3600
+        min_samples: 3
+        min_span_s: 300
+        max_gap_s: 600
+        selectors: *resource_selectors
+
+    - id: signal_isolated_without_corroboration
+      kind: not_exists
+      fact_type: log_event
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: level
+          op: in
+          value: [WARN, ERROR]
+        - field: timestamp
+          op: no_older_than_s_before_first_detection
+          value: 3600
+
+    - id: signal_recovers_without_intervention
+      kind: exists
+      min_observation_s: 60
+      fact_type: log_event
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: message
+          op: contains
+          value: recovered
+        - field: timestamp
+          op: after_first_detection
+
+    - id: corroborated_by_multiple_observations
+      kind: exists
+      fact_type: log_event
+      min_count: 2
+      min_span_s: 30
+      require_independent_sources: true
+      where:
+        - field: component
+          op: in_relevant_components
+        - field: level
+          op: in
+          value: [WARN, ERROR]
+        - field: timestamp
+          op: no_older_than_s_before_first_detection
+          value: 3600
+
+    - id: symptoms_persist_or_expand
+      kind: exists
+      fact_type: detected_signal
+      min_count: 2
+      min_span_s: 30
+      observation_window_s: 3600
+      where:
+        - field: component
+          op: in_relevant_components

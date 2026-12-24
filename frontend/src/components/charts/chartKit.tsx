@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
-import type { MetricKey, MetricSeries } from '../../types/corroborix';
+import type { KnownMetricKey, MetricKey, MetricSeries } from '../../types/corroborix';
 import { CHART, COLOR } from '../../theme/tokens';
 
 /** Series colours: gold for the primary signal, cool grey-blue and neutral for the rest. */
-export const SERIES_COLOR: Record<MetricKey, string> = {
+const SERIES_COLOR: Record<KnownMetricKey, string> = {
   db_pool_utilization: COLOR.accent,
   latency_p95_ms: COLOR.series2,
   http_5xx_rate: COLOR.series3,
 };
 
+export const seriesColor = (key: MetricKey): string => SERIES_COLOR[key as KnownMetricKey] ?? COLOR.info;
+
 export const axisTick = { fill: CHART.axis, fontSize: CHART.tickFont, fontFamily: 'Geist Mono, ui-monospace, monospace' };
 
-export const unitTick = (unit: MetricSeries['unit']) => (v: number) => (unit === 'ms' ? (v >= 1000 ? `${v / 1000}s` : `${v}`) : `${v}%`);
+export const unitTick = (unit: MetricSeries['unit']) => (v: number) => (unit === 'ms' ? (v >= 1000 ? `${v / 1000}s` : `${v}`) : unit === '%' ? `${v}%` : `${v}`);
 
 /** One tooltip look for every chart. */
 export function ChartTooltipBox({ title, rows }: { title: string; rows: { color?: string; label: string; value: ReactNode; flag?: ReactNode }[] }) {

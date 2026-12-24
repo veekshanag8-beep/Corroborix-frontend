@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertOctagon, CircleSlash, Compass, Crosshair, EyeOff, HelpCircle, ListChecks, Scale, Waypoints } from 'lucide-react';
-import { api, DATA_MODE } from '../services/api';
+import { api } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { useIncidentRoute } from '../hooks/selection';
 import { Button, Card, PageHeader } from '../components/common/Card';
 import { Async, EmptyState, LoadingState } from '../components/common/States';
-import { ConfidenceBadge, MockTag, StatusBadge } from '../components/common/Badges';
+import { ConfidenceBadge, SourceTag, StatusBadge } from '../components/common/Badges';
 import { GLOSSARY, InfoTip } from '../components/common/InfoTip';
 import { IncidentPicker } from '../components/incidents/IncidentPicker';
+import { NoIncident } from '../components/incidents/NoIncident';
 import { EvidenceCard } from '../components/evidence/EvidenceCard';
 import { GradeLadder } from '../components/diagnosis/GradeLadder';
 import { HypothesisCard, HypothesisMatrix } from '../components/diagnosis/Hypotheses';
@@ -23,10 +24,11 @@ export function DiagnosisPage() {
   const telemetry = useApi(() => api.getTelemetry(), 'telemetry');
   const scatter = incidentId && (telemetry.data || telemetry.error) ? scatterForIncident(telemetry.data, incidentId) : null;
 
+  const notRun = incident?.diagnosisStatus === 'NOT_RUN';
   const pendingMsg =
-    incident && incident.diagnosisStatus === 'PENDING'
+    incident?.diagnosisStatus === 'PENDING'
       ? `Investigation is ${incident.investigationStatus.toLowerCase()}. A diagnosis will appear when the backend issues one.`
-      : 'The backend returned no diagnosis for this incident.';
+      : diag.error?.message;
 
   return (
     <>
@@ -36,20 +38,20 @@ export function DiagnosisPage() {
         description="The selected hypothesis, the evidence for and against it, what is missing, and the policy reasons behind its confidence grade."
         actions={
           <>
-            {DATA_MODE === 'mock' && <MockTag />}
+            <SourceTag source={diag.source} asOf={diag.asOf} notice={diag.notice} />
             <IncidentPicker basePath="/diagnosis" value={incidentId} />
           </>
         }
       />
       {!incidentId ? (
-        <LoadingState label="Selecting incident…" />
+        <NoIncident />
       ) : (
         <Async
           state={diag}
           what="diagnosis"
           notFound={
             <Card>
-              <EmptyState icon={<HelpCircle className="h-5 w-5" />} title={`Diagnosis unavailable for ${incidentId}`} description={pendingMsg} />
+              <EmptyState icon={<HelpCircle className="h-5 w-5" />} title={notRun ? `Diagnosis not run for ${incidentId}` : `Diagnosis unavailable for ${incidentId}`} description={pendingMsg} />
             </Card>
           }
         >
@@ -157,9 +159,20 @@ function DiagnosisHero({ d }: { d: Diagnosis }) {
               </li>
             ))}
           </ol>
+          {d.gradeExplanation && <Verbatim text={d.gradeExplanation} />}
         </div>
       </div>
     </section>
+  );
+}
+
+/** The policy text exactly as the backend wrote it. */
+function Verbatim({ text }: { text: string }) {
+  return (
+    <details className="mt-3 text-xs">
+      <summary className="cursor-pointer text-muted hover:text-fg">Full policy explanation from the backend</summary>
+      <p className="mt-2 max-h-64 overflow-y-auto break-words leading-relaxed text-muted">{text}</p>
+    </details>
   );
 }
 

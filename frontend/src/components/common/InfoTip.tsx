@@ -34,7 +34,7 @@ export const GLOSSARY = {
   DEPENDENT: 'Shares an upstream origin with other evidence. Several dependent items count as ONE confirmation, not several.',
   UNKNOWN: 'The upstream origin could not be established. Unknown independence is never treated as independence and is excluded from the confirmation count.',
   confidence: 'An ordinal grade (HIGH / MEDIUM / LOW / NONE) set by evidence policy. It is not a probability.',
-  fragility: 'How much the diagnosis depends on individual evidence items. Each item is removed in turn and the grade recomputed.',
+  fragility: 'How much the diagnosis depends on individual evidence items. Evidence is removed and the grade recomputed. Report-only: it never changes the diagnosis or its grade, and it is not a probability.',
   loadBearing: 'Evidence whose removal lowers the confidence grade or changes the root cause.',
   effectiveOrigins: 'Independent upstream origins after collapsing evidence that shares an origin. This, not the raw evidence count, drives the grade.',
   abstention: 'Corroborix declined to name a root cause because the evidence did not meet the policy. This is a deliberate result, not a failure.',
