@@ -40,4 +40,4 @@ All telemetry comes from the local demo service in this repository. It is script
 | Gandlaparthi Veekshana | Team leader | NMIT | 1st year | ECE |
 | Mithal P Shetty | Member | RV | Final year | CSE |
 
-**Confirmed by, and date:**
+**Confirmed by:** Gandlaparthi Veekshana, 24 December 2026
