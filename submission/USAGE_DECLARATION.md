@@ -2,8 +2,6 @@
 
 This file declares the AI tools and third-party software used for Corroborix.
 
-> **Team details still to be added.** See the end of this file.
-
 ## AI in the software
 
 Corroborix does not use an AI model when it runs. Detection, hypothesis tests, grades and stability results come from fixed rules and configuration. Every recorded run states `llm_used: false`. No AI service or API key is needed.
@@ -35,7 +33,11 @@ All telemetry comes from the local demo service in this repository. It is script
 
 ## Team
 
-**To be completed by the team**
+**Team name:** Cocobutter
 
-- Team name and members:
-- Confirmed by, and date:
+| Member | Role | College | Year | Major |
+| --- | --- | --- | --- | --- |
+| Gandlaparthi Veekshana | Team leader | NMIT | 1st year | ECE |
+| Mithal P Shetty | Member | RV | Final year | CSE |
+
+**Confirmed by, and date:**
