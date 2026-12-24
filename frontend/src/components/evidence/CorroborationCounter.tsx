@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { COLOR } from '../../theme/tokens';
 import type { Evidence, EvidenceSource, FragilityResult, Origin } from '../../types/corroborix';
 import { groupByOrigin, UNRESOLVED_ORIGIN } from '../../utils/provenance';
 import { GLOSSARY, InfoTip, Tooltip } from '../common/InfoTip';
@@ -40,7 +41,7 @@ export function CorroborationCounter({
                 <div
                   className="flex gap-1.5 rounded-md border px-2 py-2"
                   style={{
-                    borderColor: shared ? '#f59e0b66' : unresolved ? '#64748b66' : '#2a3542',
+                    borderColor: shared ? `${COLOR.warn}66` : unresolved ? `${COLOR.faint}66` : COLOR.line,
                     borderStyle: unresolved ? 'dashed' : 'solid',
                     background: shared ? '#f59e0b0d' : 'transparent',
                   }}
@@ -61,7 +62,7 @@ export function CorroborationCounter({
                 </div>
                 <div className="mt-1 h-2 w-[calc(100%-16px)] rounded-b border-x border-b border-line-strong" />
                 <div className="mt-1 max-w-[150px] text-center text-[10.5px] leading-tight text-muted">{originName(key)}</div>
-                <div className="text-[10px] font-semibold" style={{ color: unresolved ? '#94a3b8' : shared ? '#f59e0b' : '#8b98a7' }}>
+                <div className="text-[10px] font-semibold" style={{ color: unresolved ? COLOR.faint : shared ? COLOR.warn : COLOR.muted }}>
                   {unresolved ? 'origin unknown' : shared ? `${items.length} items · 1 origin` : '1 item · 1 origin'}
                 </div>
               </div>
@@ -77,7 +78,7 @@ export function CorroborationCounter({
             <ArrowRight className="h-4 w-4 text-faint" />
             <Count n={fragility.effectiveIndependentOrigins} label="independent origins" accent tip={GLOSSARY.effectiveOrigins} />
             <span className="h-8 w-px bg-line" />
-            <Count n={fragility.verifiedIndependentOrigins} label="verified" color="#34d399" />
+            <Count n={fragility.verifiedIndependentOrigins} label="verified" color={COLOR.ok} />
           </>
         ) : (
           <p className="max-w-[220px] text-xs text-faint">Effective origin counts were not provided by the backend for this incident.</p>
@@ -90,10 +91,10 @@ export function CorroborationCounter({
 function Count({ n, label, accent, color, tip }: { n: number; label: string; accent?: boolean; color?: string; tip?: string }) {
   return (
     <div className="text-center">
-      <div className="tabular text-3xl font-semibold leading-none" style={{ color: color ?? (accent ? '#22d3ee' : '#e6edf3') }}>
+      <div className="tabular text-3xl font-semibold leading-none" style={{ color: color ?? (accent ? COLOR.accent : COLOR.fg) }}>
         {n}
       </div>
-      <div className="mt-1 flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-faint">
+      <div className="mt-1 flex items-center justify-center gap-1 ui-label text-faint">
         {label}
         {tip && <InfoTip text={tip} />}
       </div>

@@ -62,8 +62,8 @@ function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Inves
 
   return (
     <>
-      <section className="mb-4 rounded-lg border border-line bg-surface p-4">
-        <div className="mb-4 flex items-start gap-2.5">
+      <section className="mb-6 rounded-lg border border-line bg-surface p-4">
+        <div className="mb-6 flex items-start gap-2.5">
           <Quote className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <p className="text-[15px] font-medium leading-snug text-fg">
             Five observations from one upstream origin are not necessarily five independent confirmations.
@@ -78,14 +78,14 @@ function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Inves
         />
       </section>
 
-      <div className="mb-4 grid gap-3 xl:grid-cols-[1fr_340px]">
+      <div className="mb-6 grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card
           title="Provenance graph"
           info="Origin → source → evidence → hypothesis. Click a node to trace it; click empty space to clear."
           padded={false}
           actions={
             <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted">
-              <input type="checkbox" checked={showHyp} onChange={(e) => setShowHyp(e.target.checked)} className="accent-cyan-400" />
+              <input type="checkbox" checked={showHyp} onChange={(e) => setShowHyp(e.target.checked)} className="accent-accent" />
               Show hypotheses
             </label>
           }
@@ -96,8 +96,8 @@ function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Inves
             ))}
             {showHyp && (
               <span className="flex items-center gap-3 text-[10.5px] text-faint">
-                <span className="flex items-center gap-1"><span className="h-0.5 w-4 bg-emerald-400" /> supports</span>
-                <span className="flex items-center gap-1"><span className="h-0.5 w-4 border-t border-dashed border-red-400" /> contradicts</span>
+                <span className="flex items-center gap-1"><span className="h-0.5 w-4 bg-ok" /> supports</span>
+                <span className="flex items-center gap-1"><span className="h-0.5 w-4 border-t border-dashed border-danger" /> contradicts</span>
               </span>
             )}
           </div>
@@ -122,7 +122,7 @@ function IntegrityBody({ inv, diag, frag, fragLoading, fragError }: { inv: Inves
       </div>
 
       <Card title="Fragility analysis" info={GLOSSARY.fragility}>
-        {fragLoading && !frag ? <LoadingState label="Loading fragility result…" /> : fragError ? <p className="text-xs text-red-300">Could not load fragility result: {fragError.message}</p> : <FragilityPanel f={frag} onPick={setSelected} />}
+        {fragLoading && !frag ? <LoadingState label="Loading fragility result…" /> : fragError ? <p className="text-xs text-danger">Could not load fragility result: {fragError.message}</p> : <FragilityPanel f={frag} onPick={setSelected} />}
       </Card>
     </>
   );

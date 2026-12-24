@@ -1,15 +1,16 @@
 import { Activity, CircleSlash, Crosshair, Database, GitFork, ListChecks, Siren } from 'lucide-react';
+import { COLOR } from '../../theme/tokens';
 import type { TimelineEvent, TimelineStage } from '../../types/corroborix';
 import { cx, fmtTime } from '../../utils/format';
 
 const STAGE: Record<TimelineStage, { Icon: typeof Activity; color: string; label: string }> = {
-  signal_detected: { Icon: Activity, color: '#fbbf24', label: 'Signal detection' },
-  incident_created: { Icon: Siren, color: '#f87171', label: 'Incident creation' },
-  evidence_collected: { Icon: Database, color: '#22d3ee', label: 'Evidence collection' },
-  facts_extracted: { Icon: ListChecks, color: '#60a5fa', label: 'Fact extraction' },
-  hypotheses_evaluated: { Icon: GitFork, color: '#a78bfa', label: 'Hypothesis evaluation' },
-  diagnosis: { Icon: Crosshair, color: '#34d399', label: 'Diagnosis' },
-  abstention: { Icon: CircleSlash, color: '#fbbf24', label: 'Abstention' },
+  signal_detected: { Icon: Activity, color: COLOR.warn, label: 'Signal detection' },
+  incident_created: { Icon: Siren, color: COLOR.danger, label: 'Incident creation' },
+  evidence_collected: { Icon: Database, color: COLOR.series2, label: 'Evidence collection' },
+  facts_extracted: { Icon: ListChecks, color: COLOR.series2, label: 'Fact extraction' },
+  hypotheses_evaluated: { Icon: GitFork, color: COLOR.series2, label: 'Hypothesis evaluation' },
+  diagnosis: { Icon: Crosshair, color: COLOR.ok, label: 'Diagnosis' },
+  abstention: { Icon: CircleSlash, color: COLOR.warn, label: 'Abstention' },
 };
 
 export function InvestigationTimeline({ events, running }: { events: TimelineEvent[]; running?: boolean }) {
@@ -29,7 +30,7 @@ export function InvestigationTimeline({ events, running }: { events: TimelineEve
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2">
-                <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: s.color }}>
+                <span className="ui-label" style={{ color: s.color }}>
                   {s.label}
                 </span>
                 <span className="tabular text-[10.5px] text-faint">{fmtTime(e.t)} UTC</span>
@@ -51,10 +52,10 @@ export function InvestigationTimeline({ events, running }: { events: TimelineEve
       })}
       {running && (
         <li className="relative flex gap-3">
-          <span className="z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full border border-dashed border-cyan-500/40 bg-canvas">
-            <span className={cx('h-2 w-2 animate-pulse-dot rounded-full bg-cyan-400')} />
+          <span className="z-10 flex h-[27px] w-[27px] items-center justify-center rounded-full border border-dashed border-info/40 bg-canvas">
+            <span className={cx('h-2 w-2 animate-pulse-dot rounded-full bg-info')} />
           </span>
-          <div className="pt-1 text-xs text-cyan-200/80">Investigation still running. Later stages have not happened yet.</div>
+          <div className="pt-1 text-xs text-info/80">Investigation still running. Later stages have not happened yet.</div>
         </li>
       )}
     </ol>

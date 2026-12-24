@@ -9,7 +9,7 @@ export function HypothesisCard({ h, evidence }: { h: Hypothesis; evidence: Map<s
   const [open, setOpen] = useState(h.status === 'SELECTED');
   const selected = h.status === 'SELECTED';
   return (
-    <div className={cx('flex flex-col rounded-lg border bg-canvas/40', selected ? 'border-emerald-500/40 ring-1 ring-emerald-500/15' : 'border-line')}>
+    <div className={cx('flex flex-col rounded-lg border bg-canvas/40', selected ? 'border-ok/40 ring-1 ring-ok/15' : 'border-line')}>
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-start gap-3 p-3 text-left" aria-expanded={open}>
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-1.5">
@@ -20,11 +20,11 @@ export function HypothesisCard({ h, evidence }: { h: Hypothesis; evidence: Map<s
           <div className="text-[13.5px] font-medium leading-snug text-fg">{h.title}</div>
           <div className="mt-0.5 font-mono text-[11px] text-muted">{h.component}</div>
           <div className="mt-2 flex gap-3 text-[11px]">
-            <span className="text-emerald-300">
+            <span className="text-ok">
               <Plus className="mr-0.5 inline h-3 w-3" />
               {h.supporting.length} supporting
             </span>
-            <span className="text-red-300">
+            <span className="text-danger">
               <Minus className="mr-0.5 inline h-3 w-3" />
               {h.contradicting.length} contradicting
             </span>
@@ -36,11 +36,11 @@ export function HypothesisCard({ h, evidence }: { h: Hypothesis; evidence: Map<s
       {open && (
         <div className="space-y-3 border-t border-line p-3 text-xs animate-fade-in">
           <p className="leading-relaxed text-muted">{h.rationale}</p>
-          <RefList title="Supporting" ids={h.supporting} evidence={evidence} tone="text-emerald-300" />
-          <RefList title="Contradicting" ids={h.contradicting} evidence={evidence} tone="text-red-300" />
+          <RefList title="Supporting" ids={h.supporting} evidence={evidence} tone="text-ok" />
+          <RefList title="Contradicting" ids={h.contradicting} evidence={evidence} tone="text-danger" />
           {h.missing.length > 0 && (
             <div>
-              <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Missing</div>
+              <div className="mb-1 ui-label text-faint">Missing</div>
               <ul className="list-disc space-y-0.5 pl-4 text-muted">
                 {h.missing.map((m) => (
                   <li key={m}>{m}</li>
@@ -58,7 +58,7 @@ function RefList({ title, ids, evidence, tone }: { title: string; ids: string[];
   if (!ids.length) return null;
   return (
     <div>
-      <div className={cx('mb-1 text-[10.5px] uppercase tracking-wider', tone)}>{title}</div>
+      <div className={cx('mb-1 ui-label', tone)}>{title}</div>
       <ul className="space-y-1">
         {ids.map((id) => {
           const e = evidence.get(id);
@@ -84,11 +84,11 @@ export function HypothesisMatrix({ hypotheses, evidence }: { hypotheses: Hypothe
       <table className="w-full min-w-[560px] text-xs">
         <thead>
           <tr className="border-b border-line">
-            <th className="px-3 py-2 text-left text-[10.5px] font-medium uppercase tracking-wider text-faint">Evidence</th>
+            <th className="px-3 py-2 text-left ui-label text-faint">Evidence</th>
             {hypotheses.map((h) => (
               <th key={h.id} className="px-2 py-2 text-center">
                 <Tooltip text={h.title}>
-                  <span className={cx('font-mono text-[11px]', h.status === 'SELECTED' ? 'text-emerald-300' : h.status === 'REJECTED' ? 'text-red-300/80' : 'text-muted')}>{h.id}</span>
+                  <span className={cx('font-mono text-[11px]', h.status === 'SELECTED' ? 'text-ok' : h.status === 'REJECTED' ? 'text-danger/80' : 'text-muted')}>{h.id}</span>
                 </Tooltip>
               </th>
             ))}
@@ -106,8 +106,8 @@ export function HypothesisMatrix({ hypotheses, evidence }: { hypotheses: Hypothe
                 const c = h.contradicting.includes(e.id);
                 return (
                   <td key={h.id} className="px-2 py-1.5 text-center">
-                    {s && <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-emerald-500/15 text-emerald-300"><Plus className="h-3 w-3" /></span>}
-                    {c && <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-red-500/15 text-red-300"><Minus className="h-3 w-3" /></span>}
+                    {s && <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-ok/15 text-ok"><Plus className="h-3 w-3" /></span>}
+                    {c && <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-danger/15 text-danger"><Minus className="h-3 w-3" /></span>}
                     {!s && !c && <span className="text-line-strong">·</span>}
                   </td>
                 );

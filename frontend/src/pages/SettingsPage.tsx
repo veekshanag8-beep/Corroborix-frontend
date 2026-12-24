@@ -27,7 +27,7 @@ export function SettingsPage() {
         }
       />
 
-      <div className="mb-3 grid gap-3 md:grid-cols-3">
+      <div className="mb-3 grid gap-4 md:grid-cols-3">
         <Card title="Frontend">
           <KVList
             items={[
@@ -67,7 +67,7 @@ export function SettingsPage() {
       </div>
 
       {sys.data && (
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <Card title="Telemetry sources" padded={false}>
             <ul className="divide-y divide-line/70">
               {sys.data.telemetrySources.map((t) => (
@@ -99,7 +99,7 @@ function KVList({ items, mono }: { items: KeyValue[]; mono?: boolean }) {
     <dl className="space-y-2.5 text-xs">
       {items.map((i) => (
         <div key={i.key}>
-          <dt className="text-[10.5px] uppercase tracking-wider text-faint">{i.key}</dt>
+          <dt className="ui-label text-faint">{i.key}</dt>
           <dd className={mono ? 'mt-0.5 font-mono text-[11.5px] text-fg/90' : 'mt-0.5 text-fg/90'}>{i.value}</dd>
           {i.hint && <dd className="text-[10.5px] text-faint">{i.hint}</dd>}
         </div>

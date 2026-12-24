@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Crosshair, Download, Microscope, Search, Waypoints, X } from 'lucide-react';
 import { buildReport, DATA_MODE } from '../services/api';
 import { useSelection } from '../hooks/selection';
-import { Button, Card, PageHeader } from '../components/common/Card';
+import { Button, Card, CONTROL_CLS, PageHeader } from '../components/common/Card';
 import { Async, EmptyState } from '../components/common/States';
 import { ConfidenceBadge, MockTag, SeverityBadge, StatusBadge } from '../components/common/Badges';
 import { IncidentTable } from '../components/incidents/IncidentTable';
@@ -13,7 +13,7 @@ import { downloadJson, fmtDateTime, severityRank } from '../utils/format';
 const SEVERITIES: Severity[] = ['SEV-1', 'SEV-2', 'SEV-3', 'SEV-4'];
 const STATUSES: IncidentStatus[] = ['OPEN', 'INVESTIGATING', 'DIAGNOSED', 'ABSTAINED', 'RESOLVED'];
 
-const selectCls = 'rounded-md bg-raised px-2.5 py-1.5 text-xs text-fg ring-1 ring-line-strong focus:outline-none focus:ring-accent/50';
+const selectCls = CONTROL_CLS;
 
 export function IncidentsPage() {
   const navigate = useNavigate();
@@ -100,9 +100,9 @@ export function IncidentsPage() {
           ))}
         </select>
         <span className="flex items-center gap-1 text-xs text-faint">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={selectCls + ' [color-scheme:dark]'} aria-label="From date" />
+          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={selectCls} aria-label="From date" />
           to
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={selectCls + ' [color-scheme:dark]'} aria-label="To date" />
+          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={selectCls} aria-label="To date" />
         </span>
         {anyFilter && (
           <Button
@@ -125,7 +125,7 @@ export function IncidentsPage() {
         </span>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
         <Card padded={false}>
           <Async state={incidents} what="incidents">
             {() =>
@@ -207,7 +207,7 @@ function IncidentDetail({
         >
           {exporting ? 'Preparing…' : 'Export report (JSON)'}
         </Button>
-        {exportError && <p className="text-red-300">{exportError}</p>}
+        {exportError && <p className="text-danger">{exportError}</p>}
       </div>
     </div>
   );
@@ -216,7 +216,7 @@ function IncidentDetail({
 function Row({ k, v }: { k: string; v: ReactNode }) {
   return (
     <div>
-      <dt className="text-[10.5px] uppercase tracking-wider text-faint">{k}</dt>
+      <dt className="ui-label text-faint">{k}</dt>
       <dd className="mt-0.5 text-fg/90">{v}</dd>
     </div>
   );

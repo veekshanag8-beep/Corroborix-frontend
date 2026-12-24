@@ -48,8 +48,8 @@ export function EvidenceCard({
       className={cx(
         'rounded-md border bg-canvas/40 transition-colors',
         open ? 'border-line-strong' : 'border-line hover:border-line-strong',
-        tone === 'support' && 'border-l-2 border-l-emerald-500/60',
-        tone === 'contradict' && 'border-l-2 border-l-red-500/60',
+        tone === 'support' && 'border-l-2 border-l-ok/60',
+        tone === 'contradict' && 'border-l-2 border-l-danger/60',
       )}
     >
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-start gap-3 px-3 py-2.5 text-left" aria-expanded={open}>
@@ -82,28 +82,28 @@ export function EvidenceCard({
               k="Access"
               v={
                 evidence.readOnly ? (
-                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                  <span className="inline-flex items-center gap-1 text-ok">
                     <Lock className="h-3 w-3" /> Read-only
                   </span>
                 ) : (
-                  <span className="text-amber-300">Not confirmed read-only</span>
+                  <span className="text-warn">Not confirmed read-only</span>
                 )
               }
             />
           </dl>
           <div>
-            <div className="mb-1 flex items-center gap-1 text-[10.5px] uppercase tracking-wider text-faint">
+            <div className="mb-1 flex items-center gap-1 ui-label text-faint">
               <Route className="h-3 w-3" /> Lineage (origin → retrieval)
             </div>
             <LineageChain lineage={evidence.lineage} />
           </div>
           <div>
-            <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Independence</div>
+            <div className="mb-1 ui-label text-faint">Independence</div>
             <p className="text-muted">{evidence.independenceReason}</p>
           </div>
           {related.length > 0 && (
             <div>
-              <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Extracted facts</div>
+              <div className="mb-1 ui-label text-faint">Extracted facts</div>
               <ul className="space-y-1">
                 {related.map((f) => (
                   <li key={f.id} className="flex gap-2 text-muted">
@@ -124,7 +124,7 @@ export function EvidenceCard({
 function Field({ k, v }: { k: string; v: ReactNode }) {
   return (
     <div>
-      <dt className="text-[10.5px] uppercase tracking-wider text-faint">{k}</dt>
+      <dt className="ui-label text-faint">{k}</dt>
       <dd className="mt-0.5 text-fg/90">{v}</dd>
     </div>
   );

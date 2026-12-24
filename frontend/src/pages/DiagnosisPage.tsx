@@ -12,12 +12,16 @@ import { IncidentPicker } from '../components/incidents/IncidentPicker';
 import { EvidenceCard } from '../components/evidence/EvidenceCard';
 import { GradeLadder } from '../components/diagnosis/GradeLadder';
 import { HypothesisCard, HypothesisMatrix } from '../components/diagnosis/Hypotheses';
+import { PoolLatencyScatter } from '../components/charts/PoolLatencyScatter';
+import { scatterForIncident } from '../utils/correlation';
 import type { Diagnosis, Evidence, Investigation } from '../types/corroborix';
 
 export function DiagnosisPage() {
   const { incidentId, incident } = useIncidentRoute('/diagnosis');
   const diag = useApi(() => api.getDiagnosis(incidentId!), incidentId ? `diag-${incidentId}` : null);
   const inv = useApi(() => api.getInvestigation(incidentId!), incidentId ? `inv-${incidentId}` : null);
+  const telemetry = useApi(() => api.getTelemetry(), 'telemetry');
+  const scatter = incidentId && (telemetry.data || telemetry.error) ? scatterForIncident(telemetry.data, incidentId) : null;
 
   const pendingMsg =
     incident && incident.diagnosisStatus === 'PENDING'
@@ -49,14 +53,21 @@ export function DiagnosisPage() {
             </Card>
           }
         >
-          {(d) => <DiagnosisBody d={d} inv={inv.data} invLoading={inv.loading} />}
+          {(d) => (
+            <DiagnosisBody
+              d={d}
+              inv={inv.data}
+              invLoading={inv.loading}
+              correlation={<PoolLatencyScatter input={scatter} source={telemetry.source} loading={telemetry.loading} />}
+            />
+          )}
         </Async>
       )}
     </>
   );
 }
 
-function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigation | null; invLoading: boolean }) {
+function DiagnosisBody({ d, inv, invLoading, correlation }: { d: Diagnosis; inv: Investigation | null; invLoading: boolean; correlation: ReactNode }) {
   const evMap = new Map<string, Evidence>((inv?.evidence ?? []).map((e) => [e.id, e]));
   const abstained = d.status === 'ABSTAINED';
 
@@ -64,8 +75,10 @@ function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigatio
     <>
       {abstained ? <AbstentionHero d={d} /> : <DiagnosisHero d={d} />}
 
+      {correlation}
+
       {!abstained && (
-        <div className="mb-4 grid gap-3 lg:grid-cols-2">
+        <div className="mb-6 grid gap-4 lg:grid-cols-2">
           <Card title={`Supporting evidence (${d.supporting.length})`} info="Evidence consistent with the selected hypothesis. Dependent items are listed but do not add independent weight.">
             <EvidenceList refs={d.supporting} map={evMap} facts={inv?.facts} tone="support" loading={invLoading} empty="No supporting evidence." />
           </Card>
@@ -75,7 +88,7 @@ function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigatio
         </div>
       )}
 
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
         <ListCard title="Missing evidence" icon={<EyeOff className="h-3.5 w-3.5" />} items={d.missing} empty="None reported." tone="amber" />
         <ListCard title="Assumptions" icon={<Scale className="h-3.5 w-3.5" />} items={d.assumptions} empty="No assumptions declared." />
         <ListCard title="Coverage limitations" icon={<AlertOctagon className="h-3.5 w-3.5" />} items={d.coverageLimitations} empty="None reported." />
@@ -84,7 +97,7 @@ function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigatio
       <Card
         title={`Competing hypotheses (${d.hypotheses.length})`}
         info="Every hypothesis Corroborix evaluated, including rejected ones and the evidence that rejected them."
-        className="mb-4"
+        className="mb-6"
       >
         <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
           {d.hypotheses.map((h) => (
@@ -93,7 +106,7 @@ function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigatio
         </div>
         {inv && d.hypotheses.length > 0 && (
           <div className="mt-4 rounded-md border border-line">
-            <div className="border-b border-line px-3 py-2 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Evidence × hypothesis</div>
+            <div className="border-b border-line px-3 py-2 ui-label text-faint">Evidence × hypothesis</div>
             <HypothesisMatrix hypotheses={d.hypotheses} evidence={inv.evidence} />
           </div>
         )}
@@ -105,15 +118,15 @@ function DiagnosisBody({ d, inv, invLoading }: { d: Diagnosis; inv: Investigatio
 function DiagnosisHero({ d }: { d: Diagnosis }) {
   const navigate = useNavigate();
   return (
-    <section className="mb-4 overflow-hidden rounded-lg border border-line bg-surface">
+    <section className="mb-6 overflow-hidden rounded-lg border border-line bg-surface">
       <div className="grid lg:grid-cols-[1.5fr_1fr]">
         <div className="border-b border-line p-5 lg:border-b-0 lg:border-r">
           <div className="mb-2 flex items-center gap-2">
-            <Crosshair className="h-4 w-4 text-emerald-400" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300/90">Probable root cause</span>
+            <Crosshair className="h-4 w-4 text-accent" aria-hidden />
+            <span className="ui-label text-muted">Probable root cause</span>
             <StatusBadge status="DIAGNOSED" />
           </div>
-          <h2 className="text-xl font-semibold leading-snug tracking-tight text-fg">{d.rootCause}</h2>
+          <h2 className="text-[22px] font-normal leading-snug text-fg">{d.rootCause}</h2>
           <div className="mt-2 inline-flex items-center gap-1.5 rounded bg-raised px-2 py-1 font-mono text-xs text-muted ring-1 ring-line">
             <Compass className="h-3 w-3" /> {d.component}
           </div>
@@ -129,13 +142,13 @@ function DiagnosisHero({ d }: { d: Diagnosis }) {
         </div>
         <div className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+            <span className="flex items-center gap-1.5 ui-label text-muted">
               Confidence grade <InfoTip text={GLOSSARY.confidence} />
             </span>
             <ConfidenceBadge grade={d.confidence} size="lg" />
           </div>
           <GradeLadder grade={d.confidence} />
-          <div className="mt-4 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Why this grade</div>
+          <div className="mt-4 ui-label text-faint">Why this grade</div>
           <ol className="mt-1.5 space-y-1.5">
             {d.gradeRationale.map((r, i) => (
               <li key={i} className="flex gap-2 text-xs leading-relaxed text-fg/85">
@@ -153,19 +166,19 @@ function DiagnosisHero({ d }: { d: Diagnosis }) {
 function AbstentionHero({ d }: { d: Diagnosis }) {
   const a = d.abstention;
   return (
-    <section className="mb-4 overflow-hidden rounded-lg border border-amber-500/30 bg-gradient-to-br from-amber-500/[0.06] to-surface">
+    <section className="mb-6 overflow-hidden rounded-lg border border-warn/30 bg-surface">
       <div className="p-5">
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <CircleSlash className="h-4 w-4 text-amber-400" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-300">Diagnosis withheld</span>
+          <CircleSlash className="h-4 w-4 text-warn" />
+          <span className="ui-label text-warn">Diagnosis withheld</span>
           <StatusBadge status="ABSTAINED" />
           <ConfidenceBadge grade="NONE" />
           <InfoTip text={GLOSSARY.abstention} />
         </div>
-        <h2 className="text-xl font-semibold tracking-tight text-fg">No root cause established</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-amber-50/80">{a?.reason ?? d.summary}</p>
+        <h2 className="text-[22px] font-normal text-fg">No root cause established</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-warn/80">{a?.reason ?? d.summary}</p>
       </div>
-      <div className="grid gap-px border-t border-amber-500/20 bg-amber-500/10 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px border-t border-warn/20 bg-warn/10 md:grid-cols-2 xl:grid-cols-4">
         <AbsCol title="Why the grade is NONE" items={d.gradeRationale} />
         <AbsCol title="Missing evidence" items={a?.missingEvidence ?? d.missing} />
         <AbsCol title="Remaining uncertainty" items={a?.remainingUncertainty ?? []} />
@@ -178,12 +191,12 @@ function AbstentionHero({ d }: { d: Diagnosis }) {
 function AbsCol({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="bg-surface p-4">
-      <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-wider text-amber-300/80">{title}</div>
+      <div className="mb-2 ui-label text-warn/80">{title}</div>
       {items.length ? (
         <ul className="space-y-1.5 text-xs leading-relaxed text-fg/85">
           {items.map((t) => (
             <li key={t} className="flex gap-2">
-              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-amber-400/70" />
+              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-warn/70" />
               {t}
             </li>
           ))}
@@ -235,7 +248,7 @@ function ListCard({ title, icon, items, empty, tone }: { title: string; icon: Re
         <ul className="space-y-2 text-xs leading-relaxed text-fg/85">
           {items.map((t) => (
             <li key={t} className="flex gap-2">
-              <span className={tone === 'amber' ? 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400/70' : 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-line-strong'} />
+              <span className={tone === 'amber' ? 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warn/70' : 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-line-strong'} />
               {t}
             </li>
           ))}

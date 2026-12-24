@@ -4,12 +4,12 @@ import type { ActivityEvent, ActivityKind } from '../../types/corroborix';
 import { fmtTime } from '../../utils/format';
 
 const META: Record<ActivityKind, { Icon: typeof Activity; color: string; to: string }> = {
-  signal: { Icon: Activity, color: 'text-amber-300', to: '/monitoring' },
-  incident: { Icon: Siren, color: 'text-red-300', to: '/incidents' },
-  evidence: { Icon: Database, color: 'text-cyan-300', to: '/investigation' },
-  investigation: { Icon: Microscope, color: 'text-cyan-300', to: '/investigation' },
-  diagnosis: { Icon: Crosshair, color: 'text-emerald-300', to: '/diagnosis' },
-  abstention: { Icon: CircleSlash, color: 'text-amber-300', to: '/diagnosis' },
+  signal: { Icon: Activity, color: 'text-warn', to: '/monitoring' },
+  incident: { Icon: Siren, color: 'text-danger', to: '/incidents' },
+  evidence: { Icon: Database, color: 'text-info', to: '/investigation' },
+  investigation: { Icon: Microscope, color: 'text-info', to: '/investigation' },
+  diagnosis: { Icon: Crosshair, color: 'text-ok', to: '/diagnosis' },
+  abstention: { Icon: CircleSlash, color: 'text-warn', to: '/diagnosis' },
 };
 
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {

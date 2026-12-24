@@ -18,7 +18,7 @@ export function IncidentTable({
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-left text-[13px]">
         <thead>
-          <tr className="border-b border-line text-[10.5px] uppercase tracking-[0.08em] text-faint">
+          <tr className="border-b border-line ui-label text-faint">
             <th className="px-4 py-2 font-medium">Incident</th>
             <th className="px-3 py-2 font-medium">Component</th>
             <th className="px-3 py-2 font-medium">Severity</th>
@@ -39,7 +39,7 @@ export function IncidentTable({
               tabIndex={0}
               className={cx(
                 'group cursor-pointer border-b border-line/60 transition-colors last:border-0 hover:bg-raised/70 focus:bg-raised/70 focus:outline-none',
-                selectedId === i.id && 'bg-accent/[0.08] shadow-[inset_2px_0_0_#22d3ee]',
+                selectedId === i.id && 'bg-raised shadow-[inset_2px_0_0_var(--color-accent)]',
               )}
             >
               <td className="px-4 py-2.5">

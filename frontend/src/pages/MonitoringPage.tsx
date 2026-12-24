@@ -10,10 +10,10 @@ import type { DataSource, TelemetrySnapshot } from '../types/corroborix';
 import { cx, fmtDateTime, fmtMetric, fmtTime } from '../utils/format';
 
 const STATES: { key: DataSource; label: string; desc: string; cls: string }[] = [
-  { key: 'live', label: 'Live', desc: 'Fresh from the backend', cls: 'bg-emerald-400' },
-  { key: 'last_known', label: 'Last known', desc: 'Source down; showing last collection', cls: 'bg-amber-400' },
-  { key: 'unavailable', label: 'Unavailable', desc: 'No data could be retrieved', cls: 'bg-red-400' },
-  { key: 'mock', label: 'Mock', desc: 'Bundled demonstration data', cls: 'bg-fuchsia-400' },
+  { key: 'live', label: 'Live', desc: 'Fresh from the backend', cls: 'bg-ok' },
+  { key: 'last_known', label: 'Last known', desc: 'Source down; showing last collection', cls: 'bg-warn' },
+  { key: 'unavailable', label: 'Unavailable', desc: 'No data could be retrieved', cls: 'bg-danger' },
+  { key: 'mock', label: 'Mock', desc: 'Bundled demonstration data', cls: 'bg-mock' },
 ];
 
 export function MonitoringPage() {
@@ -29,7 +29,7 @@ export function MonitoringPage() {
         actions={DATA_MODE === 'mock' ? <MockTag /> : undefined}
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-xs">
+      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-xs">
         <span className="flex items-center gap-2 text-muted">
           <Radio className="h-3.5 w-3.5 text-faint" />
           Data state:
@@ -54,7 +54,7 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
   const p = t.prometheus;
   return (
     <>
-      <div className="mb-4 grid gap-3 md:grid-cols-3">
+      <div className="mb-6 grid gap-4 md:grid-cols-3">
         <Card title="Prometheus" padded>
           <div className="flex items-center gap-2 text-sm">
             <HealthDot state={p.status === 'connected' ? 'healthy' : p.status === 'disconnected' ? 'critical' : 'unknown'} />
@@ -70,12 +70,12 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
           <div className="mt-1 text-[11px] text-muted">{t.series[0]?.points.length ?? 0} samples per series · 1 min step</div>
         </Card>
         <Card title="Rules firing" padded>
-          <div className="tabular text-2xl font-semibold text-red-300">{t.triggeredRules.length}</div>
+          <div className="tabular text-2xl font-semibold text-danger">{t.triggeredRules.length}</div>
           <div className="text-[11px] text-muted">of {t.series.length} configured metrics</div>
         </Card>
       </div>
 
-      <div className="mb-4 grid gap-3 xl:grid-cols-2">
+      <div className="mb-6 grid gap-4 xl:grid-cols-2">
         {t.series.map((s, i) => (
           <div key={s.key} className={i === 0 ? 'xl:col-span-2' : ''}>
             <MetricPanel
@@ -88,7 +88,7 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
         ))}
       </div>
 
-      <div className="mb-4 grid gap-3 lg:grid-cols-[1fr_1.3fr]">
+      <div className="mb-6 grid gap-4 lg:grid-cols-[1fr_1.3fr]">
         <Card title="Component status" padded={false}>
           <ul className="divide-y divide-line/70">
             {t.components.map((c) => (
@@ -104,7 +104,7 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[12.5px]">
               <thead>
-                <tr className="border-b border-line text-[10.5px] uppercase tracking-wider text-faint">
+                <tr className="border-b border-line ui-label text-faint">
                   <th className="px-4 py-2 font-medium">Rule</th>
                   <th className="px-3 py-2 font-medium">Condition</th>
                   <th className="px-3 py-2 font-medium">Component</th>
@@ -145,7 +145,7 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-line text-[10.5px] uppercase tracking-wider text-faint">
+              <tr className="border-b border-line ui-label text-faint">
                 <th className="px-4 py-2 font-medium">Observation</th>
                 <th className="px-3 py-2 font-medium">Time</th>
                 <th className="px-3 py-2 font-medium">Metric</th>
@@ -164,10 +164,10 @@ function MonitoringBody({ t, source }: { t: TelemetrySnapshot; source: DataSourc
                   <td className="tabular px-3 py-2 text-muted">{fmtTime(o.t)}</td>
                   <td className="px-3 py-2 font-mono text-[11px] text-muted">{o.metric}</td>
                   <td className="px-3 py-2 text-muted">{o.component}</td>
-                  <td className={cx('tabular px-3 py-2 text-right font-medium', o.crossedThreshold ? 'text-red-300' : 'text-fg')}>{fmtMetric(o.value, o.unit)}</td>
+                  <td className={cx('tabular px-3 py-2 text-right font-medium', o.crossedThreshold ? 'text-danger' : 'text-fg')}>{fmtMetric(o.value, o.unit)}</td>
                   <td className="px-4 py-2">
                     {o.crossedThreshold ? (
-                      <span className="text-[10.5px] font-semibold text-red-300">CROSSED</span>
+                      <span className="text-[10.5px] font-semibold text-danger">CROSSED</span>
                     ) : (
                       <span className="text-[10.5px] text-faint">within</span>
                     )}

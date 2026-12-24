@@ -81,13 +81,13 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
   return (
     <>
       {inv.status === 'RUNNING' && (
-        <div className="mb-4 flex items-center gap-2 rounded-md border border-cyan-500/25 bg-cyan-500/5 px-4 py-2.5 text-xs text-cyan-100/90">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />
+        <div className="mb-6 flex items-center gap-2 rounded-md border border-info/25 bg-info/5 px-4 py-2.5 text-xs text-info/90">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-info" />
           Investigation in progress. Evidence is partial and no diagnosis has been issued yet.
         </div>
       )}
 
-      <div className="mb-4 grid gap-3 lg:grid-cols-[1fr_1fr]">
+      <div className="mb-6 grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card title="Incident summary">
           {incident ? (
             <div className="space-y-3">
@@ -99,25 +99,25 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
               <p className="text-sm text-fg/90">{incident.title}</p>
               <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
                 <div>
-                  <dt className="text-[10.5px] uppercase tracking-wider text-faint">Component</dt>
+                  <dt className="ui-label text-faint">Component</dt>
                   <dd className="mt-0.5 text-fg/90">{incident.component}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10.5px] uppercase tracking-wider text-faint">Detected</dt>
+                  <dt className="ui-label text-faint">Detected</dt>
                   <dd className="mt-0.5 text-fg/90">{fmtDateTime(incident.detectedAt)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10.5px] uppercase tracking-wider text-faint">Investigation</dt>
+                  <dt className="ui-label text-faint">Investigation</dt>
                   <dd className="tabular mt-0.5 text-fg/90">
                     {fmtTime(inv.startedAt)} → {inv.completedAt ? fmtTime(inv.completedAt) : '…'}
                   </dd>
                 </div>
               </dl>
               <div>
-                <div className="mb-1 text-[10.5px] uppercase tracking-wider text-faint">Triggered rules</div>
+                <div className="mb-1 ui-label text-faint">Triggered rules</div>
                 <div className="flex flex-wrap gap-1.5">
                   {incident.triggeredRules.map((r) => (
-                    <span key={r} className="rounded bg-red-500/10 px-1.5 py-0.5 font-mono text-[11px] text-red-200 ring-1 ring-red-500/25">
+                    <span key={r} className="rounded bg-danger/10 px-1.5 py-0.5 font-mono text-[11px] text-danger ring-1 ring-danger/25">
                       {r}
                     </span>
                   ))}
@@ -138,7 +138,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
                   <span className="flex-1 truncate font-mono text-[11px] text-muted">
                     {o.metric} · {o.component}
                   </span>
-                  <span className={cx('tabular font-medium', o.crossedThreshold ? 'text-red-300' : 'text-fg')}>{fmtMetric(o.value, o.unit)}</span>
+                  <span className={cx('tabular font-medium', o.crossedThreshold ? 'text-danger' : 'text-fg')}>{fmtMetric(o.value, o.unit)}</span>
                 </li>
               ))}
             </ul>
@@ -148,7 +148,7 @@ function InvestigationBody({ inv, incident, telemetry }: { inv: Investigation; i
         </Card>
       </div>
 
-      <div className="grid gap-3 xl:grid-cols-[380px_1fr]">
+      <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
         <div className="space-y-3">
           <Card title="Investigation timeline">
             <InvestigationTimeline events={inv.timeline} running={inv.status === 'RUNNING'} />

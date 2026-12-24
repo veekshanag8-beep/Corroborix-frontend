@@ -16,15 +16,15 @@ export function AppLayout() {
         <Header onMenu={() => setOpen(true)} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden">
           {DATA_MODE === 'mock' && (
-            <div className="flex items-center gap-2 border-b border-fuchsia-500/15 bg-fuchsia-500/[0.04] px-4 py-1.5 text-[11.5px] text-fuchsia-200/80 lg:px-6">
-              <FlaskConical className="h-3.5 w-3.5 shrink-0 text-fuchsia-300" />
+            <div role="note" className="flex items-start gap-2 border-b border-line px-4 py-2 text-xs leading-relaxed text-muted lg:px-8">
+              <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-mock" aria-hidden />
               <span>
-                <strong className="font-semibold text-fuchsia-200">Mock data mode.</strong> All incidents, telemetry and evidence are a bundled demonstration scenario
-                (fixed snapshot, 22 Dec 2026 14:30 UTC). No backend is connected and nothing here is live.
+                <span className="font-medium text-mock">Mock data mode.</span> Incidents, telemetry and evidence are a bundled demonstration scenario
+                (fixed snapshot, <span className="font-mono">22 Dec 2026 14:30 UTC</span>). No backend is connected and nothing here is live.
               </span>
             </div>
           )}
-          <div key={pathname.split('/')[1]} className="mx-auto max-w-[1440px] animate-fade-in p-4 lg:p-6">
+          <div key={pathname.split('/')[1]} className="mx-auto max-w-[1440px] animate-fade-in px-4 py-6 lg:px-8">
             <Outlet />
           </div>
         </main>

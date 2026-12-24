@@ -30,11 +30,11 @@ export function EmptyState({ title, description, icon, action }: { title: string
 export function ErrorState({ error, what }: { error: Error; what: string }) {
   const network = (error as Error & { kind?: string }).kind === 'network';
   return (
-    <div className="flex items-start gap-3 rounded-md border border-red-500/25 bg-red-500/5 p-4">
-      {network ? <PlugZap className="mt-0.5 h-4 w-4 shrink-0 text-red-300" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />}
+    <div className="flex items-start gap-3 rounded-md border border-danger/25 bg-danger/5 p-4">
+      {network ? <PlugZap className="mt-0.5 h-4 w-4 shrink-0 text-danger" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />}
       <div>
-        <p className="text-sm font-medium text-red-200">{network ? 'Backend disconnected' : `Could not load ${what}`}</p>
-        <p className="mt-0.5 text-xs text-red-200/70">{error.message}. Nothing is shown in place of this data.</p>
+        <p className="text-sm font-medium text-danger">{network ? 'Backend disconnected' : `Could not load ${what}`}</p>
+        <p className="mt-0.5 text-xs text-danger/70">{error.message}. Nothing is shown in place of this data.</p>
       </div>
     </div>
   );

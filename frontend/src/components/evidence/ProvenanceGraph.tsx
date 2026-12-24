@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import { COLOR } from '../../theme/tokens';
 import { Background, Controls, Handle, MarkerType, Position, ReactFlow, type Edge, type Node, type NodeProps } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CircleHelp, Database, GitFork, Radio } from 'lucide-react';
@@ -18,7 +19,7 @@ const OriginNode = memo(({ data }: NodeProps<FlowNode>) => {
     <div
       className={cx(
         'w-[230px] rounded-lg border px-3 py-2 transition-opacity',
-        data.unresolved ? 'border-dashed border-slate-500/50 bg-slate-500/5' : shared ? 'border-amber-500/50 bg-amber-500/[0.07]' : 'border-line-strong bg-raised',
+        data.unresolved ? 'border-dashed border-faint/50 bg-faint/5' : shared ? 'border-warn/50 bg-warn/[0.07]' : 'border-line-strong bg-raised',
         data.selected && 'ring-2 ring-accent/60',
         data.dim && 'opacity-25',
       )}
@@ -29,7 +30,7 @@ const OriginNode = memo(({ data }: NodeProps<FlowNode>) => {
       </div>
       <div className="mt-0.5 text-[12px] font-medium leading-tight text-fg">{data.label}</div>
       {shared && !data.unresolved && (
-        <div className="mt-1.5 rounded bg-amber-500/10 px-1.5 py-1 text-[10px] leading-tight text-amber-200">
+        <div className="mt-1.5 rounded bg-warn/10 px-1.5 py-1 text-[10px] leading-tight text-warn">
           {data.fanOut} evidence items → <strong>1 independent confirmation</strong>
         </div>
       )}
@@ -42,7 +43,7 @@ const SourceNode = memo(({ data }: NodeProps<FlowNode>) => (
   <div
     className={cx(
       'w-[220px] rounded-md border bg-surface px-2.5 py-1.5 transition-opacity',
-      data.unresolved ? 'border-dashed border-slate-500/50' : 'border-line-strong',
+      data.unresolved ? 'border-dashed border-faint/50' : 'border-line-strong',
       data.selected && 'ring-2 ring-accent/60',
       data.dim && 'opacity-25',
     )}
@@ -79,7 +80,7 @@ const EvidenceNode = memo(({ data }: NodeProps<FlowNode>) => {
 });
 
 const HypothesisNode = memo(({ data }: NodeProps<FlowNode>) => {
-  const color = data.status === 'SELECTED' ? '#34d399' : data.status === 'REJECTED' ? '#f87171' : '#94a3b8';
+  const color = data.status === 'SELECTED' ? COLOR.ok : data.status === 'REJECTED' ? COLOR.danger : COLOR.faint;
   return (
     <div
       className={cx('w-[190px] rounded-lg border bg-raised px-2.5 py-1.5 transition-opacity', data.selected && 'ring-2 ring-accent/60', data.dim && 'opacity-25')}
@@ -122,16 +123,16 @@ export function ProvenanceGraph({
 
   const edges: Edge[] = graph.edges.map((e) => {
     const active = !focus || (focus.has(e.source) && focus.has(e.target));
-    let stroke = '#3a4654';
+    let stroke: string = COLOR.lineStrong;
     let dash: string | undefined;
     if (e.kind === 'emits' && e.independence) {
       stroke = INDEPENDENCE_META[e.independence].color;
       if (e.independence === 'UNKNOWN') dash = '4 4';
       if (e.independence === 'DECLARED_INDEPENDENT') dash = '6 3';
     }
-    if (e.kind === 'supports') stroke = '#34d399';
+    if (e.kind === 'supports') stroke = COLOR.ok;
     if (e.kind === 'contradicts') {
-      stroke = '#f87171';
+      stroke = COLOR.danger;
       dash = '3 3';
     }
     return {
@@ -161,7 +162,7 @@ export function ProvenanceGraph({
         onPaneClick={() => onSelect(null)}
         proOptions={{ hideAttribution: true }}
       >
-        <Background color="#1d2630" gap={22} size={1} />
+        <Background color={COLOR.line} gap={22} size={1} />
         <Controls showInteractive={false} position="bottom-right" />
       </ReactFlow>
     </div>

@@ -120,3 +120,22 @@ read-only `GET` routes and enable `CORSMiddleware` for `http://localhost:5173`. 
   Fragility is not computed.
 - **INC-2033** (SEV-3, **investigation running**): partial evidence, no diagnosis yet.
 - **INC-2036 / INC-2030**: resolved. They have no detailed report in the mock set, which exercises the empty states.
+
+## Design system
+
+Near-black and gold enterprise theme. All colours live in one place:
+
+- `src/index.css` `@theme`: Tailwind tokens (`bg-canvas`, `bg-sidebar`, `bg-surface`, `bg-raised`, `border-line`, `text-fg/muted/faint`, `accent`, `series2`, `danger`, `warn`, `ok`, `mock`) and type utilities (`ui-label`, `ui-page-title`, `ui-section-title`, `ui-card-title`, `ui-metric`, `ui-ts`).
+- `src/theme/tokens.ts`: the same values for SVG / Recharts / React Flow (`COLOR`, `CHART`).
+- `src/components/charts/chartKit.tsx`: shared axis ticks, series colours and tooltip.
+
+| Role | Value |
+|---|---|
+| Canvas / sidebar / card / elevated / border | `#0B0B0C` / `#101012` / `#151517` / `#1F1F22` / `#2A2A2E` |
+| Accent (actions, active state, primary series) | `#D9A75B` |
+| Secondary series | `#8FA3B8` |
+| Critical / warning / success | `#EF5350` / `#F59E42` / `#5CC98B` |
+| Text primary / secondary / muted | `#F2F2F2` / `#A1A1AA` / `#808089` |
+
+Gold is never used for severity. Severity, status and health always pair colour with text or shape.
+Fonts: Geist and Geist Mono from Google Fonts, with system fallbacks when offline.

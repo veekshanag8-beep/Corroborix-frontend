@@ -18,23 +18,21 @@ export function StatTile({
 }) {
   const toneCls = {
     default: 'text-fg',
-    danger: 'text-red-300',
-    ok: 'text-emerald-300',
-    warn: 'text-amber-300',
-    mock: 'text-fuchsia-300',
+    danger: 'text-danger',
+    ok: 'text-ok',
+    warn: 'text-warn',
+    mock: 'text-mock',
   }[tone];
   return (
-    <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-[0.08em] text-faint">
-        {label}
-        <span className="text-faint">{icon}</span>
+    <div className="min-w-0 rounded-lg border border-line bg-surface px-4 py-3.5">
+      <div className="flex items-center justify-between gap-2 ui-label text-faint">
+        <span className="truncate">{label}</span>
+        <span className="shrink-0 text-faint" aria-hidden>
+          {icon}
+        </span>
       </div>
-      {loading ? (
-        <div className="mt-2 h-7 w-12 animate-pulse rounded bg-raised" />
-      ) : (
-        <div className={cx('tabular mt-1 text-2xl font-semibold tracking-tight', toneCls)}>{value}</div>
-      )}
-      {hint && <div className="mt-0.5 truncate text-[11px] text-muted">{hint}</div>}
+      {loading ? <div className="mt-2.5 h-7 w-12 animate-pulse rounded bg-raised" /> : <div className={cx('ui-metric mt-2 text-[28px] leading-none', toneCls)}>{value}</div>}
+      {hint && <div className="mt-1.5 truncate text-xs text-muted">{hint}</div>}
     </div>
   );
 }

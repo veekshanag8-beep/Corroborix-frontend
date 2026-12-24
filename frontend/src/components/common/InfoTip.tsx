@@ -10,7 +10,7 @@ export function Tooltip({ text, children, side = 'top', className }: { text: str
       <span
         role="tooltip"
         className={cx(
-          'pointer-events-none absolute left-1/2 z-50 w-64 -translate-x-1/2 rounded-md border border-line-strong bg-raised px-2.5 py-2 text-left text-[11px] font-normal normal-case leading-relaxed tracking-normal text-fg opacity-0 shadow-xl shadow-black/40 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus/tip:opacity-100',
+          'pointer-events-none absolute left-1/2 z-50 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md border border-line-strong bg-raised px-3 py-2 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-fg opacity-0 transition-opacity duration-150 group-hover/tip:opacity-100 group-focus/tip:opacity-100',
           side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
         )}
       >

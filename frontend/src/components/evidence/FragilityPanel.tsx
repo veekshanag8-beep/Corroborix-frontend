@@ -18,7 +18,7 @@ export function FragilityPanel({ f, onPick }: { f: FragilityResult | null; onPic
     );
   }
 
-  const stabCls = f.stability === 'STABLE' ? 'text-emerald-300 bg-emerald-500/10 ring-emerald-500/30' : f.stability === 'FRAGILE' ? 'text-amber-300 bg-amber-500/10 ring-amber-500/30' : 'text-red-300 bg-red-500/10 ring-red-500/30';
+  const stabCls = f.stability === 'STABLE' ? 'text-ok bg-ok/10 ring-ok/30' : f.stability === 'FRAGILE' ? 'text-warn bg-warn/10 ring-warn/30' : 'text-danger bg-danger/10 ring-danger/30';
 
   return (
     <div className="space-y-4 text-xs">
@@ -28,7 +28,7 @@ export function FragilityPanel({ f, onPick }: { f: FragilityResult | null; onPic
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+        <div className="mb-1.5 flex items-center gap-1.5 ui-label text-faint">
           <Anchor className="h-3 w-3" /> Load-bearing evidence <InfoTip text={GLOSSARY.loadBearing} />
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -45,13 +45,13 @@ export function FragilityPanel({ f, onPick }: { f: FragilityResult | null; onPic
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+        <div className="mb-1.5 flex items-center gap-1.5 ui-label text-faint">
           Evidence removal tests <InfoTip text={GLOSSARY.fragility} />
         </div>
         <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full min-w-[440px]">
             <thead>
-              <tr className="border-b border-line text-[10px] uppercase tracking-wider text-faint">
+              <tr className="border-b border-line ui-label text-faint">
                 <th className="px-3 py-1.5 text-left font-medium">Removed</th>
                 <th className="px-2 py-1.5 text-left font-medium">Grade after</th>
                 <th className="px-2 py-1.5 text-left font-medium">Root cause holds</th>
@@ -75,9 +75,9 @@ export function FragilityPanel({ f, onPick }: { f: FragilityResult | null; onPic
                   </td>
                   <td className="px-2 py-1.5">
                     {t.rootCauseHolds ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-300"><Check className="h-3 w-3" /> yes</span>
+                      <span className="inline-flex items-center gap-1 text-ok"><Check className="h-3 w-3" /> yes</span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-red-300"><X className="h-3 w-3" /> no</span>
+                      <span className="inline-flex items-center gap-1 text-danger"><X className="h-3 w-3" /> no</span>
                     )}
                   </td>
                   <td className="px-3 py-1.5 text-muted">{t.note}</td>
@@ -96,13 +96,13 @@ export function FragilityPanel({ f, onPick }: { f: FragilityResult | null; onPic
 function Unresolved({ items }: { items: string[] }) {
   return (
     <div className="mt-3">
-      <div className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+      <div className="mb-1.5 flex items-center gap-1.5 ui-label text-faint">
         <Link2Off className="h-3 w-3" /> Unresolved source dependencies
       </div>
       <ul className="space-y-1">
         {items.map((u) => (
           <li key={u} className="flex gap-2 text-xs text-muted">
-            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+            <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-faint" />
             {u}
           </li>
         ))}

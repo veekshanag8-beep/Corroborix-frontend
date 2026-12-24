@@ -1,25 +1,77 @@
 @import 'tailwindcss';
 
+/*
+ * Corroborix design tokens — near-black and gold.
+ * Source of truth for Tailwind colour/font utilities (bg-surface, text-accent, …).
+ * src/theme/tokens.ts mirrors these for charts and inline SVG.
+ */
 @theme {
-  --font-sans: 'Inter', 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, Consolas, monospace;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 
-  --color-canvas: #090c10;
-  --color-surface: #0e1319;
-  --color-raised: #131a22;
-  --color-line: #1d2630;
-  --color-line-strong: #2a3542;
-  --color-fg: #e6edf3;
-  --color-muted: #8b98a7;
-  --color-faint: #5d6a78;
+  /* surfaces */
+  --color-canvas: #0b0b0c;
+  --color-sidebar: #101012;
+  --color-surface: #151517;
+  --color-raised: #1f1f22;
+  --color-line: #2a2a2e;
+  --color-line-strong: #3a3a40;
 
-  --color-accent: #22d3ee;
-  --color-verified: #34d399;
-  --color-declared: #60a5fa;
-  --color-dependent: #f59e0b;
-  --color-unknown: #94a3b8;
-  --color-danger: #f87171;
-  --color-warn: #fbbf24;
+  /* text */
+  --color-fg: #f2f2f2;
+  --color-muted: #a1a1aa;
+  --color-faint: #808089;
+
+  /* accent & chart series */
+  --color-accent: #d9a75b;
+  --color-accent-strong: #e6b973;
+  --color-series2: #8fa3b8;
+
+  /* semantic */
+  --color-danger: #ef5350;
+  --color-warn: #f59e42;
+  --color-ok: #5cc98b;
+  --color-info: #8fa3b8;
+  /* mock-mode indicators only */
+  --color-mock: #9d8bc9;
+}
+
+/* Type scale utilities (see README → Design system). */
+@utility ui-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@utility ui-page-title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+@utility ui-section-title {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+@utility ui-card-title {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+@utility ui-metric {
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+@utility ui-ts {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 html,
@@ -32,17 +84,25 @@ body {
   background: var(--color-canvas);
   color: var(--color-fg);
   font-family: var(--font-sans);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
-  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: rgb(34 211 238 / 0.25);
+  background: rgb(217 167 91 / 0.28);
+}
+
+/* Visible keyboard focus everywhere; no glow. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #2a3542 transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
 .tabular {
@@ -52,15 +112,13 @@ body {
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 .animate-fade-in {
-  animation: fade-in 0.22s ease-out both;
+  animation: fade-in 0.16s ease-out both;
 }
 
 @keyframes pulse-dot {
@@ -76,14 +134,23 @@ body {
   animation: pulse-dot 1.8s ease-in-out infinite;
 }
 
-/* React Flow dark tuning */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-pulse-dot,
+  .animate-spin,
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+/* React Flow, mapped to tokens */
 .react-flow {
   --xy-background-color: transparent;
-  --xy-edge-stroke-default: #3a4654;
-  --xy-controls-button-background-color: #131a22;
-  --xy-controls-button-background-color-hover: #1d2630;
-  --xy-controls-button-color: #8b98a7;
-  --xy-controls-button-border-color: #1d2630;
+  --xy-edge-stroke-default: var(--color-line-strong);
+  --xy-controls-button-background-color: var(--color-raised);
+  --xy-controls-button-background-color-hover: var(--color-line);
+  --xy-controls-button-color: var(--color-muted);
+  --xy-controls-button-border-color: var(--color-line);
   --xy-attribution-background-color: transparent;
 }
 .react-flow__attribution {
