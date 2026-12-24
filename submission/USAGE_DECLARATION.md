@@ -2,7 +2,7 @@
 
 This file declares the AI tools and third-party software used for Corroborix.
 
-> **Not complete.** The team must fill in the parts marked "To be completed by the team" before submitting.
+> **Team details still to be added.** See the end of this file.
 
 ## AI in the software
 
@@ -13,13 +13,8 @@ Corroborix does not use an AI model when it runs. Detection, hypothesis tests, g
 | Tool | Used for |
 | --- | --- |
 | Claude (Anthropic), through Claude Code | Joining the backend and dashboard: the read-only dashboard API, the dashboard's connection to it, related tests, the setup and demo scripts, the CI workflow, packaging and the README |
+| Claude (Anthropic) | The dashboard's near-black and gold theme |
 | Claude (Anthropic), through Claude Code | The documents in this `submission` folder. The approval packages and reasoning traces were generated from the recorded run files. |
-
-**To be completed by the team**
-
-- AI tools used for the original RCA engine and its design documents, and what they were used for:
-- AI tools used for the original dashboard, and what they were used for:
-- What the team wrote, reviewed and tested:
 
 ## Third-party software
 
