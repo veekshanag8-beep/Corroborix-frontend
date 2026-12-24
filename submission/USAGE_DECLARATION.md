@@ -14,6 +14,8 @@ Corroborix does not use an AI model when it runs. Detection, hypothesis tests, g
 | Claude (Anthropic) | The dashboard's near-black and gold theme |
 | Claude (Anthropic), through Claude Code | The documents in this `submission` folder. The approval packages and reasoning traces were generated from the recorded run files. |
 
+No AI tools other than Claude were used.
+
 ## Third-party software
 
 | Part | Software |
