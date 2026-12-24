@@ -1,0 +1,374 @@
+{
+  "package_schema": "corroborix-submission-package-v1",
+  "prepared": "Built from the recorded run artifact for the submission. The Corroborix engine does not generate this package itself.",
+  "source_artifact": {
+    "path": "backend/examples/sample_run/run-dbfc5196de2dea64.json",
+    "sha256": "eb753edce1d3e6093152fba35b5b8435411ce5379d41c636611baad0a97c17f6",
+    "created_at": "2026-12-24T08:58:37.732784Z"
+  },
+  "run_id": "run-dbfc5196de2dea64",
+  "run_mode": "LIVE",
+  "telemetry": "Local demo service with a scripted fault; not a production system",
+  "incident": {
+    "incident_id": "inc-ac6552f945063514",
+    "title": "Abnormal behavior detected on checkout-api",
+    "detected_at": "2026-12-24T08:58:29.565000Z",
+    "severity": "high",
+    "affected_components": [
+      "checkout-api"
+    ],
+    "signals": [
+      {
+        "rule": "rule-threshold-db-pool",
+        "metric": "db_connection_pool_utilization",
+        "component": "checkout-api",
+        "value": 0.97,
+        "comparator": "gte",
+        "threshold": 0.9,
+        "severity": "high",
+        "detection_id": "det-005a0841be1e1253"
+      },
+      {
+        "rule": "rule-error-rate-http-5xx",
+        "metric": "http_5xx_rate",
+        "component": "checkout-api",
+        "value": 0.6,
+        "comparator": "gte",
+        "threshold": 0.05,
+        "severity": "high",
+        "detection_id": "det-49a8f8d157ecba67"
+      },
+      {
+        "rule": "rule-rate-latency-p95",
+        "metric": "request_latency_p95_ms",
+        "component": "checkout-api",
+        "value": 717.652,
+        "comparator": "gte",
+        "threshold": 0.5,
+        "severity": "medium",
+        "detection_id": "det-858d2ad6fe90f952"
+      }
+    ]
+  },
+  "finding": {
+    "status": "DIAGNOSED",
+    "hypothesis_id": "resource_saturation",
+    "label": "Resource pressure or exhaustion caused the abnormal behavior",
+    "confidence_grade": "LOW",
+    "grade_before_caps": "MEDIUM",
+    "cap_reasons": [
+      "Confidence capped at LOW: competing hypothesis 'recent_change_regression' is NOT_EXAMINED (supporting evidence could not be evaluated: change_before_symptom, change_corroborated_by_abnormal_log, changed_parameter_matches_resource. Change history completeness is not established: the source provides no coverage metadata. Retrieval succeeded, but that does not show that no change occurred).",
+      "Confidence capped at LOW: competing hypothesis 'transient_or_false_alarm' is NOT_EXAMINED (supporting evidence could not be evaluated: signal_recovers_without_intervention)."
+    ],
+    "abstention_reasons": []
+  },
+  "stability": {
+    "status": "UNSTABLE",
+    "status_reason": "2 of 76 removals changed the leading hypothesis, the grade or the decision to diagnose. The leading hypothesis was the same in 74.",
+    "counts": {
+      "applicable": 76,
+      "evaluated": 76,
+      "remaining": 0,
+      "same_leader": 74,
+      "skipped": 0,
+      "survived": 74
+    },
+    "load_bearing": [
+      {
+        "category": "SHARED_ORIGIN",
+        "explanation": "Removing lineage demo-app-metric-stream loses 51 fact(s) (target: detected_signal, metric_sample) and changes 'resource_saturation' at LOW to no diagnosis (abstained). No longer established: resource_metric_near_capacity, saturation_precedes_symptoms. No hypothesis met configured diagnosis eligibility criteria. None of its facts changed the diagnosis as the only target."
+      },
+      {
+        "category": "SHARED_ORIGIN",
+        "explanation": "Removing origin [\"corroborix-demo-process\", \"demo-app-metric-stream\"] loses 51 fact(s) (target: detected_signal, metric_sample) and changes 'resource_saturation' at LOW to no diagnosis (abstained). No longer established: resource_metric_near_capacity, saturation_precedes_symptoms. No hypothesis met configured diagnosis eligibility criteria. None of its facts changed the diagnosis as the only target."
+      },
+      {
+        "category": "SHARED_ORIGIN",
+        "explanation": "Removing emitter corroborix-demo-process loses 69 fact(s) (target: config_value, detected_signal, log_event, metric_sample) and 1 retrieval(s) that found nothing and changes 'resource_saturation' at LOW to no diagnosis (abstained). No longer established: resource_metric_near_capacity, saturation_precedes_symptoms, signal_isolated_without_corroboration. No hypothesis met configured diagnosis eligibility criteria. None of its facts changed the diagnosis as the only target."
+      }
+    ],
+    "note": "Report-only. Counts are observed results, not a probability."
+  },
+  "hypotheses": [
+    {
+      "hypothesis_id": "recent_change_regression",
+      "label": "A recent change introduced the abnormal behavior",
+      "selected": false,
+      "supporting": [],
+      "contradicting": [],
+      "unresolved": [
+        {
+          "check": "change_before_symptom",
+          "reason": "Change history completeness is not established: the source provides no coverage metadata. Retrieval succeeded, but that does not show that no change occurred."
+        },
+        {
+          "check": "change_corroborated_by_abnormal_log",
+          "reason": "Change history completeness is not established: the source provides no coverage metadata. Retrieval succeeded, but that does not show that no change occurred."
+        },
+        {
+          "check": "changed_parameter_matches_resource",
+          "reason": "Change history completeness is not established: the source provides no coverage metadata. Retrieval succeeded, but that does not show that no change occurred."
+        },
+        {
+          "check": "unrelated_component_change_only",
+          "reason": "Change history completeness is not established: the source provides no coverage metadata."
+        }
+      ]
+    },
+    {
+      "hypothesis_id": "resource_saturation",
+      "label": "Resource pressure or exhaustion caused the abnormal behavior",
+      "selected": true,
+      "supporting": [
+        {
+          "check": "resource_metric_near_capacity",
+          "hypothesis_id": "resource_saturation",
+          "explanation": "Support predicate 'resource_metric_near_capacity' matched: 10 observation(s) crossed a configured unhealthy threshold.",
+          "fact_ids": [
+            "fact-14d87f70ba3896ed",
+            "fact-181b538e5029d6c2",
+            "fact-1ebd02dcbf2e09f5",
+            "fact-2d28dfbe4f408ac2",
+            "fact-4bd7ac63a30a92d8",
+            "fact-79fdb085f91846b2",
+            "fact-866ad6d39e6d2a1d",
+            "fact-d07c40dd45124967",
+            "fact-e6917364ef5b3315",
+            "fact-ee70856490b845d6"
+          ],
+          "retrieval_ids": [
+            "ed0095a9b5bde0f16fa00b84289206806abff88463bb559c8f39a4366ecaf194",
+            "fe7c518f954e4bfd7acef155867cd081e57ec8227db735803039241af14d499a"
+          ]
+        },
+        {
+          "check": "saturation_precedes_symptoms",
+          "hypothesis_id": "resource_saturation",
+          "explanation": "Support predicate 'saturation_precedes_symptoms' matched: A resource log and a threshold crossing on related components are close in time and no later than first detection. This is correlation, not proof of cause.",
+          "fact_ids": [
+            "fact-181b538e5029d6c2",
+            "fact-1cd284bc67ba28ba",
+            "fact-1ebd02dcbf2e09f5",
+            "fact-79fdb085f91846b2",
+            "fact-866ad6d39e6d2a1d",
+            "fact-d07c40dd45124967",
+            "fact-ee70856490b845d6"
+          ],
+          "retrieval_ids": [
+            "ba1ece408f994f27366a77ad684c7d0432c2661a6d938873c25838f81b97726e",
+            "ed0095a9b5bde0f16fa00b84289206806abff88463bb559c8f39a4366ecaf194",
+            "fe7c518f954e4bfd7acef155867cd081e57ec8227db735803039241af14d499a"
+          ]
+        }
+      ],
+      "contradicting": [],
+      "unresolved": []
+    },
+    {
+      "hypothesis_id": "transient_or_false_alarm",
+      "label": "The signal is transient, isolated or a false alarm",
+      "selected": false,
+      "supporting": [],
+      "contradicting": [
+        {
+          "check": "signal_isolated_without_corroboration",
+          "hypothesis_id": "transient_or_false_alarm",
+          "explanation": "Support predicate 'signal_isolated_without_corroboration' was contradicted by complete coverage: Absence predicate failed because 11 distinct matching log_event observation(s) were found.",
+          "fact_ids": [
+            "fact-13ca099f3d9d4cde",
+            "fact-1cd284bc67ba28ba",
+            "fact-53b3c2532b1ab5da",
+            "fact-5b3f9b1f9cd0e088",
+            "fact-64262f304113fb31",
+            "fact-9e08ee354f418766",
+            "fact-abd2c5ba2d4bddfa",
+            "fact-bc13dd77da85095a",
+            "fact-c4789342a23c0268",
+            "fact-d4e99ea7959bc011",
+            "fact-f7c8069014cdaed9"
+          ],
+          "retrieval_ids": [
+            "ba1ece408f994f27366a77ad684c7d0432c2661a6d938873c25838f81b97726e"
+          ]
+        }
+      ],
+      "unresolved": [
+        {
+          "check": "corroborated_by_multiple_observations",
+          "reason": "Found 11 distinct matching observation(s), but genuine independence could not be established: 1 distinct source(s) and 1 distinct lineage(s), which do not by themselves show independence; effective origin count 1, required 2. Independence is not assumed."
+        },
+        {
+          "check": "signal_recovers_without_intervention",
+          "reason": "Recovery is not examined: records cover 6.19494s after first detection, below the required 60s."
+        },
+        {
+          "check": "symptoms_persist_or_expand",
+          "reason": "Persistence is not established: the matching observations span 0s within 3600s after first detection, below the required 30s."
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "retrieval_id": "ed0095a9b5bde0f16fa00b84289206806abff88463bb559c8f39a4366ecaf194",
+      "source_id": "local-prometheus",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-metric-stream",
+      "locator": "/api/v1/query_range?query=corroborix_demo_db_connection_pool_utilization&start=1798102689.565&end=1798102709.565&step=1",
+      "retrieved_at": "2026-12-24T08:58:29Z",
+      "raw_sha256": "ec0958ab0d6eaafd3195b07aaf5eb18894ac3a75ebff41c964348594b4ae7cac",
+      "fact_count": 1,
+      "acquired_by": "incident_detection",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "52183e0838d172b0cbb5e5403357b3934e071007b926a64980b5d0d26c38946b",
+      "source_id": "local-prometheus",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-metric-stream",
+      "locator": "/api/v1/query_range?query=corroborix_demo_http_5xx_rate&start=1798102689.565&end=1798102709.565&step=1",
+      "retrieved_at": "2026-12-24T08:58:29Z",
+      "raw_sha256": "52c44a561f0fa392e02b038876637ab85e4c07d0959aa53869c66caa8a12cefa",
+      "fact_count": 1,
+      "acquired_by": "incident_detection",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "60a78d3dfb3f4a7b70072a279672bcd70a4c06e8e7d622e8106b323d2eb84185",
+      "source_id": "local-prometheus",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-metric-stream",
+      "locator": "/api/v1/query_range?query=corroborix_demo_request_latency_p95_ms&start=1798102689.565&end=1798102709.565&step=1",
+      "retrieved_at": "2026-12-24T08:58:29Z",
+      "raw_sha256": "ffe6d2a075e6c53ea846d003000c51b4eaca65a6327f22b2330e9645c587c799",
+      "fact_count": 1,
+      "acquired_by": "incident_detection",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "e805fe05ad8d3ada0b82b318e5b05be18f5d21832ac7b5efb97bc3e5745dc034",
+      "source_id": "live-evidence-manifest",
+      "emitter_id": null,
+      "lineage_id": null,
+      "locator": "/manifest.json",
+      "retrieved_at": "2026-12-24T08:58:33Z",
+      "raw_sha256": "05cafe40ad2e3fe438b9e0d855ea854ac2de8337581c6c71e4b269e146603421",
+      "fact_count": 0,
+      "acquired_by": "investigation_gateway",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "ac63524e4c1df6d578c90fa997c419f0fcbef1996cfaff695407cf38d77d1f20",
+      "source_id": "demo-changes",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-change-log",
+      "locator": "/changes",
+      "retrieved_at": "2026-12-24T08:58:34Z",
+      "raw_sha256": "14551f9efe38cb9c8657e9e8efc52d6d5aeeef220fef4affbc83cec2ece41b00",
+      "fact_count": 0,
+      "acquired_by": "investigation_gateway",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "30ff25f31445664945bd0682ab82f27113df2c7e8bc40c72879300d5c7fcb2ce",
+      "source_id": "demo-config",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-config",
+      "locator": "/config",
+      "retrieved_at": "2026-12-24T08:58:35Z",
+      "raw_sha256": "578102e096c4961ee0c7fd08e686f85174f3b819a242ab37e92eb395eb55be91",
+      "fact_count": 6,
+      "acquired_by": "investigation_gateway",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "ba1ece408f994f27366a77ad684c7d0432c2661a6d938873c25838f81b97726e",
+      "source_id": "demo-logs",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-log-stream",
+      "locator": "/logs",
+      "retrieved_at": "2026-12-24T08:58:35Z",
+      "raw_sha256": "eb20caa58849bbef106f7b85935817c75e03a6242430b2eeeaea570a6f889834",
+      "fact_count": 12,
+      "acquired_by": "investigation_gateway",
+      "read_only_verified": true
+    },
+    {
+      "retrieval_id": "fe7c518f954e4bfd7acef155867cd081e57ec8227db735803039241af14d499a",
+      "source_id": "demo-metric-snapshot",
+      "emitter_id": "corroborix-demo-process",
+      "lineage_id": "demo-app-metric-stream",
+      "locator": "/metrics/snapshot",
+      "retrieved_at": "2026-12-24T08:58:35Z",
+      "raw_sha256": "1637e199d722be95ed0a93ace4c01f38679124b7e914a1fc8688545efb80b4b3",
+      "fact_count": 48,
+      "acquired_by": "investigation_gateway",
+      "read_only_verified": true
+    }
+  ],
+  "read_only_audit": {
+    "all_retrievals_read_only_verified": true,
+    "blocked_attempts": 0,
+    "gateway_calls": 5,
+    "inherited_evidence_count": 3,
+    "rejected_calls": 0
+  },
+  "limitations": [
+    "Diagnosis is derived solely from the supplied T4 investigation result; it does not retrieve evidence or change the investigation.",
+    "Confidence grades are deterministic evidence-sufficiency criteria from diagnosis configuration, not calibrated probabilities.",
+    "The complete B1 independence model is not implemented: only pairwise four-state relations are evaluated. The diagnosis and its grade use no ancestry, removal closure or fragility; a separate, report-only analysis may test how sensitive the diagnosis is to removing evidence. Emitter chains and declarations are configured assertions that Corroborix does not verify, so they yield DECLARED_INDEPENDENT at most. No verifier for VERIFIED_INDEPENDENT is implemented.",
+    "Component attribution is limited to incident-affected components and evidence-backed component relationships; correlation does not establish causation.",
+    "Evidence on components outside the incident and its inferred relationships is excluded from diagnosis support and attribution.",
+    "No LLM or remediation is used. Live telemetry was retrieved through read-only HTTP GET gateways; this is a local live integration, not a production monitoring platform."
+  ],
+  "suggested_next_checks": [
+    {
+      "unresolved_check": "change_before_symptom",
+      "suggestion": "Get the full change and deployment history for the affected component, with a statement of the period it covers."
+    },
+    {
+      "unresolved_check": "change_corroborated_by_abnormal_log",
+      "suggestion": "With a complete change history, compare any changed setting with the warning and error logs."
+    },
+    {
+      "unresolved_check": "changed_parameter_matches_resource",
+      "suggestion": "With a complete change history, check whether a changed setting controls the affected resource."
+    },
+    {
+      "unresolved_check": "corroborated_by_multiple_observations",
+      "suggestion": "Find a second source that does not come from the same process, such as a database-side or load-balancer metric."
+    },
+    {
+      "unresolved_check": "signal_recovers_without_intervention",
+      "suggestion": "Observe the component for at least 60 seconds after detection and record whether it recovers by itself."
+    },
+    {
+      "unresolved_check": "symptoms_persist_or_expand",
+      "suggestion": "Run detection again at least 30 seconds later and record whether the signals persist."
+    },
+    {
+      "unresolved_check": "unrelated_component_change_only",
+      "suggestion": "With a complete change history, check whether the only changes were on unrelated components."
+    }
+  ],
+  "usage": {
+    "llm_used": false,
+    "investigation_gateway_calls": 5,
+    "retrievals": 8
+  },
+  "remediation": {
+    "value": null,
+    "status": "NOT_IN_LEVEL_01"
+  },
+  "decision": {
+    "allowed": [
+      "APPROVE",
+      "REJECT",
+      "REQUEST_MORE_INVESTIGATION"
+    ],
+    "value": null,
+    "reviewer": null,
+    "decided_at": null,
+    "note": null
+  }
+}

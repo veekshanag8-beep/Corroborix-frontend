@@ -13,6 +13,13 @@ confidence grade, or abstains.
 - [Tests](#tests)
 - [Known limitations](#known-limitations)
 
+**Submission documents**
+
+- [Design document](submission/DESIGN_DOCUMENT.md)
+- [Approval packages](submission/approval_packages): one for each recorded run, waiting for a human decision
+- [Reasoning traces](submission/reasoning_traces): how each recorded run reached its result
+- [Usage declaration](submission/USAGE_DECLARATION.md): AI tools and third-party software
+
 ## Problem
 
 During an incident, many alerts, metrics and log lines often repeat one underlying observation.
@@ -199,6 +206,7 @@ Corroborix_Final/
   frontend/                React dashboard
     src/services/api/      the only code that calls the API; mappers.ts maps its schemas
   scripts/                 setup, start, demo, stop (PowerShell)
+  submission/              design document, approval packages, reasoning traces, usage declaration
   .github/workflows/ci.yml
 ```
 
@@ -323,7 +331,8 @@ it.
   reports can contain log text as it was read. The dashboard API masks fact statements with the
   configured patterns, which is not a guarantee. Do not point Corroborix at data with secrets.
 - **Not implemented:** LLM-based diagnosis, automated remediation, runbooks, continuous background
-  detection. A diagnosis exists only after someone runs the CLI.
+  detection, and generating approval packages or recording decisions inside the software. The packages
+  in `submission` were prepared from the recorded runs. A diagnosis exists only after someone runs the CLI.
 - An incident's "resolved" state is updated only when a later `run` observes the recovery.
 - The dashboard loads its fonts from Google Fonts and falls back to system fonts when offline.
 - `docker compose` in `backend` starts only the API container. The image contains no configuration
