@@ -47,5 +47,6 @@ keystore/
 
 # Local temp
 *.log
+!fixtures/**/*.log
 tmp/
 temp/
